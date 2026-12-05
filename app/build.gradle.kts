@@ -31,6 +31,7 @@ android {
     buildFeatures {
         compose = true
     }
+    compileSdkMinor = 2
 }
 
 dependencies {
