@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.ui.theme
+package com.mohannedabuhassira.bookmarkme.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 

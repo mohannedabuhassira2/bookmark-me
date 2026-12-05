@@ -1,0 +1,35 @@
+package com.mohannedabuhassira.bookmarkme.features.share
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkDatabase
+import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
+
+class ShareReceiverActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val db = BookmarkDatabase.getDatabase(applicationContext)
+        val repository = BookmarkRepository(db.bookmarkDao())
+
+        ShareIntentHandler.handleSharedIntent(
+            intent = intent,
+            repository = repository,
+            scope = lifecycleScope
+        ) { result ->
+            when (result) {
+                is ShareResult.Success -> {
+                    Toast.makeText(this, "Saved: ${result.bookmark.domain}", Toast.LENGTH_SHORT).show()
+                }
+                is ShareResult.NoUrlFound -> {
+                    Toast.makeText(this, "No valid link found in shared text", Toast.LENGTH_SHORT).show()
+                }
+                is ShareResult.InvalidIntent -> { /* Nothing to save */ }
+            }
+            finish()
+        }
+    }
+}
