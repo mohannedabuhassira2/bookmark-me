@@ -15,13 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.BookmarkCard
-import androidx.core.net.toUri
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookmarksScreen(viewModel: BookmarksViewModel) {
+fun BookmarksScreen(
+    viewModel: BookmarksViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
@@ -108,7 +111,10 @@ fun BookmarksScreen(viewModel: BookmarksViewModel) {
     }
 }
 
-private fun openUrl(context: Context, url: String) {
+private fun openUrl(
+    context: Context,
+    url: String
+) {
     try {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         context.startActivity(intent)

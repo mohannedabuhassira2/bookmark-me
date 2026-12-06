@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class BookmarksUiState(
     val bookmarks: List<BookmarkEntity> = emptyList(),
@@ -21,7 +23,10 @@ data class BookmarksUiState(
     val isLoading: Boolean = false
 )
 
-class BookmarksViewModel(private val repository: BookmarkRepository) : ViewModel() {
+@HiltViewModel
+class BookmarksViewModel @Inject constructor(
+    private val repository: BookmarkRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(BookmarksUiState())
     val uiState: StateFlow<BookmarksUiState> = _uiState.asStateFlow()
 
