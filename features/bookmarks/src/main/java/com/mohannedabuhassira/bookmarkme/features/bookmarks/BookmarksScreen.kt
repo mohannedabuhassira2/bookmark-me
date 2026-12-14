@@ -277,7 +277,11 @@ fun AddLinkDialog(
             "FB Text" to "https://www.facebook.com/haithem.ezzat/posts/pfbid02xwePk7yy5mUNLGsFMs6JtLpLhF8ysyMVNJ3baCgx7yVHQmimeFMqKPwNy15npDS8l",
             "FB Video" to "https://fb.watch/LvIFdZeWjk/",
             "FB Multi Image" to "https://www.facebook.com/NASA/posts/pfbid02TG4Fn2heRmMP3WFu7Yg6JZVAXNbiRuMrfzL3E6LZ6YrWo7j8ncWHKw56oiSWFQbml",
-            "FB Reel" to "https://www.facebook.com/share/v/19kFLW4jQL/"
+            "FB Reel" to "https://www.facebook.com/share/v/19kFLW4jQL/",
+            "Insta Image" to "https://www.instagram.com/p/Dgs331wIy15/",
+            "Insta Multi Image" to "https://www.instagram.com/p/Dg3cixIjprl/",
+            "Insta Video Post" to "https://www.instagram.com/reel/DgfnGKDOMP_/",
+            "Insta Reel" to "https://www.instagram.com/reel/DdyhbfkMfjT/"
         )
     }
 

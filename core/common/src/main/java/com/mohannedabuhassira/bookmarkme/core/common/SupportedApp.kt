@@ -17,6 +17,12 @@ enum class SupportedApp(
         displayName = "Facebook",
         domains = listOf("facebook.com", "fb.watch", "fb.me", "fb.com"),
         brandColorHex = 0xFF1877F2L
+    ),
+    INSTAGRAM(
+        appKey = "instagram",
+        displayName = "Instagram",
+        domains = listOf("instagram.com"),
+        brandColorHex = 0xFFE4405FL
     );
 
     companion object {

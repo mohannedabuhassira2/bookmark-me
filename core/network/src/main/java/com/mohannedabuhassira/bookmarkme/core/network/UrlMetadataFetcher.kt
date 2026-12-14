@@ -4,6 +4,7 @@ import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
 import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
 import com.mohannedabuhassira.bookmarkme.core.network.extension.YouTubeUnfurlerExtension
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.FacebookMetadataExtractor
+import com.mohannedabuhassira.bookmarkme.core.network.extractor.InstagramMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.SiteMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.YouTubeMetadataExtractor
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class UrlMetadataFetcherImpl @Inject constructor(
     private val extractors: Map<SupportedApp, SiteMetadataExtractor> = mapOf(
         SupportedApp.YOUTUBE to YouTubeMetadataExtractor(),
         SupportedApp.FACEBOOK to FacebookMetadataExtractor(),
+        SupportedApp.INSTAGRAM to InstagramMetadataExtractor()
     )
 
     override suspend fun fetchMetadata(url: String): UrlMetadata = withContext(Dispatchers.IO) {
