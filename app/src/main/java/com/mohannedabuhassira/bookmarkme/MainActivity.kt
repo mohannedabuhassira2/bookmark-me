@@ -9,7 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.mohannedabuhassira.bookmarkme.core.designsystem.theme.BookmarkMeTheme
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
 import com.mohannedabuhassira.bookmarkme.features.share.ShareIntentHandler
 import com.mohannedabuhassira.bookmarkme.features.share.ShareResult
 import com.mohannedabuhassira.bookmarkme.navigation.BookmarkMeNavGraph
@@ -18,9 +17,8 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
     @Inject
-    lateinit var repository: BookmarkRepository
+    lateinit var shareIntentHandler: ShareIntentHandler
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,14 +41,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun processShareIntent(intent: Intent?) {
-        ShareIntentHandler.handleSharedIntent(
+        shareIntentHandler.handleSharedIntent(
             intent = intent,
-            repository = repository,
             scope = lifecycleScope
         ) { result ->
             when (result) {
                 is ShareResult.Success -> {
                     Toast.makeText(this, "Saved: ${result.bookmark.domain}", Toast.LENGTH_SHORT).show()
+                }
+                is ShareResult.UnsupportedDomain -> {
+                    Toast.makeText(this, "Sharing from ${result.domain} is not supported yet", Toast.LENGTH_SHORT).show()
                 }
                 is ShareResult.NoUrlFound -> {
                     Toast.makeText(this, "No valid link found in shared text", Toast.LENGTH_SHORT).show()

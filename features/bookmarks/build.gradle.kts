@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.mohannedabuhassira.bookmarkme.features.bookmarks"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 24
@@ -27,16 +28,20 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:storage"))
     implementation(project(":core:designsystem"))
+    implementation(project(":features:share"))
     implementation(project(":navigation"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.palette.ktx)
+    implementation(libs.coil.compose)
 }

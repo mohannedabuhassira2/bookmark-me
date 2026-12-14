@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
-@Database(entities = [BookmarkEntity::class], version = 1, exportSchema = false)
+@Database(entities = [BookmarkEntity::class], version = 8, exportSchema = false)
 abstract class BookmarkDatabase : RoomDatabase() {
     abstract fun bookmarkDao(): BookmarkDao
 
@@ -20,7 +20,7 @@ abstract class BookmarkDatabase : RoomDatabase() {
                     context.applicationContext,
                     BookmarkDatabase::class.java,
                     "bookmark_me_db"
-                ).fallbackToDestructiveMigration(false).build()
+                ).fallbackToDestructiveMigration(true).build()
                 INSTANCE = instance
                 instance
             }
@@ -30,10 +30,8 @@ abstract class BookmarkDatabase : RoomDatabase() {
 
 class BookmarkRepository(private val dao: BookmarkDao) {
     fun getAllBookmarks(): Flow<List<BookmarkEntity>> = dao.getAllBookmarks()
-    fun getFavoriteBookmarks(): Flow<List<BookmarkEntity>> = dao.getFavoriteBookmarks()
     fun searchBookmarks(query: String): Flow<List<BookmarkEntity>> = dao.searchBookmarks(query)
 
     suspend fun addBookmark(bookmark: BookmarkEntity): Long = dao.insertBookmark(bookmark)
     suspend fun deleteBookmark(id: Long) = dao.deleteBookmarkById(id)
-    suspend fun toggleFavorite(id: Long, isFavorite: Boolean) = dao.updateFavoriteStatus(id, isFavorite)
 }

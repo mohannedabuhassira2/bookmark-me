@@ -3,24 +3,32 @@ package com.mohannedabuhassira.bookmarkme.features.bookmarks
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
+import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
+import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AppInfoProvider
+import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AppNavItem
+import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AppNavigationRow
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.BookmarkCard
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookmarksScreen(
     viewModel: BookmarksViewModel = hiltViewModel()
@@ -28,87 +36,335 @@ fun BookmarksScreen(
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
+    val navItems = remember(state.bookmarks) {
+        AppInfoProvider.getAppNavItems(state.bookmarks)
+    }
+
+    val filteredBookmarks = remember(state.bookmarks, state.selectedAppKey, state.searchQuery) {
+        state.bookmarks.filter { bookmark ->
+            val info = AppInfoProvider.getAppInfo(bookmark)
+            val matchesApp = state.selectedAppKey == null || info.appKey == state.selectedAppKey
+            val matchesSearch = state.searchQuery.isBlank() ||
+                bookmark.title.contains(state.searchQuery, ignoreCase = true) ||
+                bookmark.domain.contains(state.searchQuery, ignoreCase = true) ||
+                bookmark.url.contains(state.searchQuery, ignoreCase = true)
+            matchesApp && matchesSearch
+        }
+    }
+
+    BookmarksContent(
+        state = state,
+        navItems = navItems,
+        filteredBookmarks = filteredBookmarks,
+        onToggleSearchExpanded = { viewModel.toggleSearchExpanded() },
+        onSearchQueryChange = { viewModel.updateSearchQuery(it) },
+        onClearSearch = { viewModel.updateSearchQuery("") },
+        onAppSelected = { viewModel.selectAppFilter(it) },
+        onOpenUrl = { openUrl(context, it) },
+        onDeleteBookmark = { viewModel.deleteBookmark(it) },
+        onOpenAddDialog = { viewModel.setAddDialogOpen(true) },
+        onDismissAddDialog = { viewModel.setAddDialogOpen(false) },
+        onAddLinkSubmit = { url ->
+            viewModel.addBookmarkFromText(url) { _, message ->
+                if (message != null) {
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BookmarksContent(
+    state: BookmarksUiState,
+    navItems: List<AppNavItem>,
+    filteredBookmarks: List<BookmarkEntity>,
+    onToggleSearchExpanded: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onClearSearch: () -> Unit,
+    onAppSelected: (String?) -> Unit,
+    onOpenUrl: (String) -> Unit,
+    onDeleteBookmark: (Long) -> Unit,
+    onOpenAddDialog: () -> Unit,
+    onDismissAddDialog: () -> Unit,
+    onAddLinkSubmit: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Bookmark Me") },
-                actions = {
-                    FilterChip(
-                        selected = state.showFavoritesOnly,
-                        onClick = { viewModel.toggleFavoritesOnly() },
-                        label = { Text("★") }
+                title = {
+                    Text(
+                        text = "Bookmark Me",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    IconButton(onClick = { viewModel.toggleViewMode() }) {
+                },
+                actions = {
+                    IconButton(onClick = onToggleSearchExpanded) {
                         Icon(
-                            painter = painterResource(
-                                id = if (state.isGridView) AppIcons.ListView else AppIcons.GridView
-                            ),
-                            contentDescription = "Toggle Layout"
+                            painter = painterResource(id = AppIcons.Search),
+                            contentDescription = "Search",
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onOpenAddDialog,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(
+                    painter = painterResource(id = AppIcons.Add),
+                    contentDescription = "Add Link"
+                )
+            }
         }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
         ) {
-            OutlinedTextField(
-                value = state.searchQuery,
-                onValueChange = { viewModel.updateSearchQuery(it) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search bookmarks...") },
-                leadingIcon = { Icon(painter = painterResource(id = AppIcons.Search), contentDescription = null) },
-                trailingIcon = {
-                    if (state.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(painter = painterResource(id = AppIcons.Clear), contentDescription = "Clear search")
-                        }
-                    }
-                },
-                singleLine = true
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (state.bookmarks.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text("No bookmarks saved yet", style = MaterialTheme.typography.bodyLarge)
-                }
-            } else if (state.isGridView) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            // Search Input Field (when search is toggled)
+            if (state.isSearchExpanded) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
                 ) {
-                    items(state.bookmarks, key = { it.id }) { bookmark ->
-                        BookmarkCard(
-                            bookmark = bookmark,
-                            isGrid = true,
-                            onClick = { openUrl(context, bookmark.url) },
-                            onToggleFavorite = { viewModel.toggleFavorite(bookmark) },
-                            onDelete = { viewModel.deleteBookmark(bookmark.id) }
+                    OutlinedTextField(
+                        value = state.searchQuery,
+                        onValueChange = onSearchQueryChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("Search saved links...") },
+                        leadingIcon = { Icon(painter = painterResource(id = AppIcons.Search), contentDescription = null) },
+                        trailingIcon = {
+                            if (state.searchQuery.isNotEmpty()) {
+                                IconButton(onClick = onClearSearch) {
+                                    Icon(painter = painterResource(id = AppIcons.Clear), contentDescription = "Clear search")
+                                }
+                            }
+                        },
+                        singleLine = true
+                    )
+                }
+            }
+
+            // Zero Bookmarks State: Hide App Navigation Row and Grid completely
+            if (state.bookmarks.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(88.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = AppIcons.Bookmark),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(44.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Text(
+                            text = "Wow, so empty!",
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Text(
+                            text = "Share or tap + to save a link and create your first bookmark.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(state.bookmarks, key = { it.id }) { bookmark ->
-                        BookmarkCard(
-                            bookmark = bookmark,
-                            isGrid = false,
-                            onClick = { openUrl(context, bookmark.url) },
-                            onToggleFavorite = { viewModel.toggleFavorite(bookmark) },
-                            onDelete = { viewModel.deleteBookmark(bookmark.id) }
-                        )
+                // 1+ Bookmarks State: App Navigation Row
+                if (navItems.isNotEmpty()) {
+                    AppNavigationRow(
+                        navItems = navItems,
+                        selectedAppKey = state.selectedAppKey,
+                        onAppSelected = onAppSelected
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // 2-Column Staggered Grid Feed (Pinterest-style tight packing)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp)
+                ) {
+                    if (filteredBookmarks.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "No matching bookmarks found",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        LazyVerticalStaggeredGrid(
+                            columns = StaggeredGridCells.Fixed(2),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalItemSpacing = 12.dp,
+                            contentPadding = PaddingValues(vertical = 8.dp)
+                        ) {
+                            items(filteredBookmarks, key = { it.id }) { bookmark ->
+                                BookmarkCard(
+                                    bookmark = bookmark,
+                                    onClick = { onOpenUrl(bookmark.url) },
+                                    onDelete = { onDeleteBookmark(bookmark.id) }
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
+
+        if (state.isAddDialogOpen) {
+            AddLinkDialog(
+                isAdding = state.isAddingLink,
+                onDismiss = onDismissAddDialog,
+                onAddLink = onAddLinkSubmit
+            )
+        }
     }
+}
+
+@Composable
+fun AddLinkDialog(
+    isAdding: Boolean,
+    onDismiss: () -> Unit,
+    onAddLink: (String) -> Unit
+) {
+    var linkInput by remember { mutableStateOf("") }
+
+    val presetLinks = remember {
+        listOf(
+            "YT Video" to "https://www.youtube.com/watch?v=hQncT4Hswhw",
+            "YT Short" to "https://www.youtube.com/shorts/UE6J-XG6I4M",
+            "YT Post" to "https://youtube.com/post/Ugkxkl4GNHc3Ya1bk-iVh1MRD85WGdLmOzeq?si=LEoLG7HaKHzv5KWE",
+            "FB Image" to "https://www.facebook.com/permalink.php?story_fbid=pfbid031iWecehza9M42V7fQvAHCprh1wBMXLjh7goB8upJMUrRCQQ6LtaS9YV5K3vohhJ1l&id=61576747526892",
+            "FB Text" to "https://www.facebook.com/haithem.ezzat/posts/pfbid02xwePk7yy5mUNLGsFMs6JtLpLhF8ysyMVNJ3baCgx7yVHQmimeFMqKPwNy15npDS8l",
+            "FB Video" to "https://fb.watch/LvIFdZeWjk/",
+            "FB Multi Image" to "https://www.facebook.com/NASA/posts/pfbid02TG4Fn2heRmMP3WFu7Yg6JZVAXNbiRuMrfzL3E6LZ6YrWo7j8ncWHKw56oiSWFQbml",
+            "FB Reel" to "https://www.facebook.com/share/v/19kFLW4jQL/"
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = { if (!isAdding) onDismiss() },
+        title = {
+            Text(
+                text = "Add Link / Test Metadata",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Paste any link or text below to trigger metadata unfurling:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                OutlinedTextField(
+                    value = linkInput,
+                    onValueChange = { linkInput = it },
+                    placeholder = { Text("https://example.com/post...") },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isAdding,
+                    singleLine = false,
+                    maxLines = 3,
+                    trailingIcon = {
+                        if (linkInput.isNotEmpty()) {
+                            IconButton(onClick = { linkInput = "" }, enabled = !isAdding) {
+                                Icon(painterResource(AppIcons.Clear), contentDescription = "Clear text")
+                            }
+                        }
+                    }
+                )
+
+                Text(
+                    text = "Quick Test Presets:",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    presetLinks.forEach { (label, url) ->
+                        AssistChip(
+                            onClick = { linkInput = url },
+                            label = { Text(label) },
+                            enabled = !isAdding
+                        )
+                    }
+                }
+
+                if (isAdding) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text("Fetching metadata...", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onAddLink(linkInput) },
+                enabled = linkInput.isNotBlank() && !isAdding
+            ) {
+                Text("Add Link")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !isAdding
+            ) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 private fun openUrl(
@@ -120,5 +376,65 @@ private fun openUrl(
         context.startActivity(intent)
     } catch (_: Exception) {
         Toast.makeText(context, "Cannot open URL", Toast.LENGTH_SHORT).show()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BookmarksEmptyStatePreview() {
+    MaterialTheme {
+        BookmarksContent(
+            state = BookmarksUiState(),
+            navItems = emptyList(),
+            filteredBookmarks = emptyList(),
+            onToggleSearchExpanded = {},
+            onSearchQueryChange = {},
+            onClearSearch = {},
+            onAppSelected = {},
+            onOpenUrl = {},
+            onDeleteBookmark = {},
+            onOpenAddDialog = {},
+            onDismissAddDialog = {},
+            onAddLinkSubmit = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BookmarksGridStatePreview() {
+    val mockBookmarks = listOf(
+        BookmarkEntity(
+            id = 1,
+            url = "https://facebook.com/posts/123",
+            title = "Modern Architecture Guidelines in Compose",
+            domain = "facebook.com",
+            thumbnailUrl = null
+        ),
+        BookmarkEntity(
+            id = 2,
+            url = "https://youtube.com/watch?v=98765",
+            title = "Jetpack Compose Modern UI Masterclass",
+            domain = "youtube.com",
+            thumbnailUrl = "https://example.com/thumb.jpg"
+        )
+    )
+    val mockNavItems = AppInfoProvider.getAppNavItems(mockBookmarks)
+
+    MaterialTheme {
+        BookmarksContent(
+            state = BookmarksUiState(bookmarks = mockBookmarks),
+            navItems = mockNavItems,
+            filteredBookmarks = mockBookmarks,
+            onToggleSearchExpanded = {},
+            onSearchQueryChange = {},
+            onClearSearch = {},
+            onAppSelected = {},
+            onOpenUrl = {},
+            onDeleteBookmark = {},
+            onOpenAddDialog = {},
+            onDismissAddDialog = {},
+            onAddLinkSubmit = {}
+        )
     }
 }

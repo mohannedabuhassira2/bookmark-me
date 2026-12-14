@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.mohannedabuhassira.bookmarkme.features.share"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 24
@@ -21,6 +22,8 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:storage"))
+    implementation(project(":core:network"))
+    implementation(libs.okhttp)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

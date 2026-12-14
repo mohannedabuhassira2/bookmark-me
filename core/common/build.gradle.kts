@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "com.mohannedabuhassira.bookmarkme.core.common"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 24

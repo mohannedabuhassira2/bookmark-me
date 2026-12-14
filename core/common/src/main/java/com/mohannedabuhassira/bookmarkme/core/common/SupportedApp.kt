@@ -1,0 +1,34 @@
+package com.mohannedabuhassira.bookmarkme.core.common
+
+enum class SupportedApp(
+    val appKey: String,
+    val displayName: String,
+    val domains: List<String>,
+    val brandColorHex: Long
+) {
+    YOUTUBE(
+        appKey = "youtube",
+        displayName = "YouTube",
+        domains = listOf("youtube.com", "youtu.be"),
+        brandColorHex = 0xFFFF0000L
+    ),
+    FACEBOOK(
+        appKey = "facebook",
+        displayName = "Facebook",
+        domains = listOf("facebook.com", "fb.watch", "fb.me", "fb.com"),
+        brandColorHex = 0xFF1877F2L
+    );
+
+    companion object {
+        fun fromDomain(domain: String): SupportedApp? {
+            val cleanHost = domain.lowercase().removePrefix("www.")
+            return entries.firstOrNull { app ->
+                app.domains.any { d -> cleanHost == d || cleanHost.endsWith(".$d") }
+            }
+        }
+
+        fun isSupportedDomain(domain: String): Boolean {
+            return fromDomain(domain) != null
+        }
+    }
+}

@@ -11,6 +11,8 @@ data class BookmarkEntity(
     val title: String,
     val domain: String,
     val thumbnailUrl: String? = null,
-    val isFavorite: Boolean = false,
+    val siteName: String? = null,
+    val faviconUrl: String? = null,
+    val description: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 )
