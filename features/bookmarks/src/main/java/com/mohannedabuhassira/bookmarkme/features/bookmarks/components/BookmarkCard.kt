@@ -23,9 +23,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.core.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.mohannedabuhassira.bookmarkme.core.common.DateUtils
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
@@ -124,12 +128,31 @@ fun AppNavigationRow(
 }
 
 @Composable
+fun ShimmerPlaceholder(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val alpha by transition.animateFloat(
+        initialValue = 0.3f,
+        targetValue = 0.75f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(700, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "alpha"
+    )
+    Box(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha))
+    )
+}
+
+@Composable
 fun BookmarkCard(
     bookmark: BookmarkEntity,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val appInfo = remember(bookmark) { AppInfoProvider.getAppInfo(bookmark) }
     val brandColor = appInfo.brandColor
 
@@ -153,18 +176,28 @@ fun BookmarkCard(
             if (hasThumbnail) {
                 var imageAspectRatio by remember(bookmark.thumbnailUrl) { mutableFloatStateOf(16f / 9f) }
 
+                val imageRequest = remember(bookmark.thumbnailUrl) {
+                    ImageRequest.Builder(context)
+                        .data(bookmark.thumbnailUrl)
+                        .crossfade(true)
+                        .build()
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(imageAspectRatio)
                         .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                 ) {
-                    AsyncImage(
-                        model = bookmark.thumbnailUrl,
+                    SubcomposeAsyncImage(
+                        model = imageRequest,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter,
                         modifier = Modifier.fillMaxSize(),
+                        loading = {
+                            ShimmerPlaceholder(modifier = Modifier.fillMaxSize())
+                        },
                         onSuccess = { successState ->
                             val drawable = successState.result.drawable
                             val w = drawable.intrinsicWidth

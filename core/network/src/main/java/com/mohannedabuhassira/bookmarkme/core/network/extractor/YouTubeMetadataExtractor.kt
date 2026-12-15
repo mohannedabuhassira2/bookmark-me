@@ -17,7 +17,7 @@ class YouTubeMetadataExtractor : SiteMetadataExtractor {
             title = unfurlResult?.title?.takeIf { it.isNotBlank() },
             description = unfurlResult?.description?.takeIf { it.isNotBlank() },
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
-            faviconUrl = unfurlResult?.favicon?.toString()
+            app = supportedApp
         )
     }
 }

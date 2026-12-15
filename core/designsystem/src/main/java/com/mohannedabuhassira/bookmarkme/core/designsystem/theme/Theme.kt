@@ -11,21 +11,53 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = ForestTealDark,
+    onPrimary = OnForestTealDark,
+    primaryContainer = SageContainerDark,
+    onPrimaryContainer = OnSageContainerDark,
+    secondary = SageSecondaryDark,
+    onSecondary = OnSageSecondaryDark,
+    secondaryContainer = SageSecondaryContainerDark,
+    onSecondaryContainer = OnSageSecondaryContainerDark,
+    tertiary = WarmEarthDark,
+    onTertiary = OnWarmEarthDark,
+    tertiaryContainer = WarmEarthContainerDark,
+    onTertiaryContainer = OnWarmEarthContainerDark,
+    background = BackgroundDark,
+    onBackground = OnBackgroundDark,
+    surface = SurfaceDark,
+    onSurface = OnSurfaceDark,
+    surfaceVariant = SurfaceVariantDark,
+    onSurfaceVariant = OnSurfaceVariantDark,
+    outline = OutlineDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = ForestTealLight,
+    onPrimary = OnForestTealLight,
+    primaryContainer = SageContainerLight,
+    onPrimaryContainer = OnSageContainerLight,
+    secondary = SageSecondaryLight,
+    onSecondary = OnSageSecondaryLight,
+    secondaryContainer = SageSecondaryContainerLight,
+    onSecondaryContainer = OnSageSecondaryContainerLight,
+    tertiary = WarmEarthLight,
+    onTertiary = OnWarmEarthLight,
+    tertiaryContainer = WarmEarthContainerLight,
+    onTertiaryContainer = OnWarmEarthContainerLight,
+    background = BackgroundLight,
+    onBackground = OnBackgroundLight,
+    surface = SurfaceLight,
+    onSurface = OnSurfaceLight,
+    surfaceVariant = SurfaceVariantLight,
+    onSurfaceVariant = OnSurfaceVariantLight,
+    outline = OutlineLight
 )
 
 @Composable
 fun BookmarkMeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

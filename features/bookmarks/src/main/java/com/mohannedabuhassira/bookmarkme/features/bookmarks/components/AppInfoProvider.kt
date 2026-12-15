@@ -30,13 +30,14 @@ object AppInfoProvider {
         val appName = app?.displayName ?: bookmark.siteName?.takeIf { it.isNotBlank() } ?: domain
         val appKey = app?.appKey ?: domain.lowercase()
         val brandColor = app?.let { Color(it.brandColorHex) } ?: Color(0xFF1E88E5)
+        val faviconUrl = app?.faviconUrl ?: bookmark.faviconUrl
         val subtitle = bookmark.description?.takeIf { it.isNotBlank() } ?: domain
 
         return AppInfo(
             appKey = appKey,
             appName = appName,
             domain = domain,
-            faviconUrl = bookmark.faviconUrl,
+            faviconUrl = faviconUrl,
             brandColor = brandColor,
             authorOrDomain = subtitle
         )

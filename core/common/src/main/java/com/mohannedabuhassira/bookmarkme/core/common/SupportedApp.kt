@@ -25,6 +25,9 @@ enum class SupportedApp(
         brandColorHex = 0xFFE4405FL
     );
 
+    val faviconUrl: String
+        get() = "https://www.google.com/s2/favicons?domain=${domains.first()}&sz=128"
+
     companion object {
         fun fromDomain(domain: String): SupportedApp? {
             val cleanHost = domain.lowercase().removePrefix("www.")

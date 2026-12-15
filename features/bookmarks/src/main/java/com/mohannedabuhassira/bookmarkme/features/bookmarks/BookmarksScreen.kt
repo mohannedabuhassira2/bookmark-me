@@ -143,11 +143,19 @@ fun BookmarksContent(
                         onValueChange = onSearchQueryChange,
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text("Search saved links...") },
-                        leadingIcon = { Icon(painter = painterResource(id = AppIcons.Search), contentDescription = null) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = AppIcons.Search),
+                                contentDescription = null
+                            )
+                        },
                         trailingIcon = {
                             if (state.searchQuery.isNotEmpty()) {
                                 IconButton(onClick = onClearSearch) {
-                                    Icon(painter = painterResource(id = AppIcons.Clear), contentDescription = "Clear search")
+                                    Icon(
+                                        painter = painterResource(id = AppIcons.Clear),
+                                        contentDescription = "Clear search"
+                                    )
                                 }
                             }
                         },
@@ -156,93 +164,108 @@ fun BookmarksContent(
                 }
             }
 
-            // Zero Bookmarks State: Hide App Navigation Row and Grid completely
-            if (state.bookmarks.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+            when {
+                // State 1: Initial Loading State
+                state.isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(88.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(id = AppIcons.Bookmark),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(44.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        Text(
-                            text = "Wow, so empty!",
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Text(
-                            text = "Share or tap + to save a link and create your first bookmark.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
-            } else {
-                // 1+ Bookmarks State: App Navigation Row
-                if (navItems.isNotEmpty()) {
-                    AppNavigationRow(
-                        navItems = navItems,
-                        selectedAppKey = state.selectedAppKey,
-                        onAppSelected = onAppSelected
-                    )
-                }
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // 2-Column Staggered Grid Feed (Pinterest-style tight packing)
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp)
-                ) {
-                    if (filteredBookmarks.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                // State 2: Confirmed Zero Bookmarks
+                state.bookmarks.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(88.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = AppIcons.Bookmark),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(44.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
                             Text(
-                                text = "No matching bookmarks found",
+                                text = "Wow, so empty!",
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Text(
+                                text = "Share or tap + to save a link and create your first bookmark.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
                         }
-                    } else {
-                        LazyVerticalStaggeredGrid(
-                            columns = StaggeredGridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalItemSpacing = 12.dp,
-                            contentPadding = PaddingValues(vertical = 8.dp)
-                        ) {
-                            items(filteredBookmarks, key = { it.id }) { bookmark ->
-                                BookmarkCard(
-                                    bookmark = bookmark,
-                                    onClick = { onOpenUrl(bookmark.url) },
-                                    onDelete = { onDeleteBookmark(bookmark.id) }
+                    }
+                }
+
+                // State 3: Bookmarks Populated
+                else -> {
+                    if (navItems.isNotEmpty()) {
+                        AppNavigationRow(
+                            navItems = navItems,
+                            selectedAppKey = state.selectedAppKey,
+                            onAppSelected = onAppSelected
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp)
+                    ) {
+                        if (filteredBookmarks.isEmpty()) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "No matching bookmarks found",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                            }
+                        } else {
+                            LazyVerticalStaggeredGrid(
+                                columns = StaggeredGridCells.Fixed(2),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalItemSpacing = 12.dp,
+                                contentPadding = PaddingValues(vertical = 8.dp)
+                            ) {
+                                items(filteredBookmarks, key = { it.id }) { bookmark ->
+                                    BookmarkCard(
+                                        bookmark = bookmark,
+                                        onClick = { onOpenUrl(bookmark.url) },
+                                        onDelete = { onDeleteBookmark(bookmark.id) }
+                                    )
+                                }
                             }
                         }
                     }
@@ -281,7 +304,11 @@ fun AddLinkDialog(
             "Insta Image" to "https://www.instagram.com/p/Dgs331wIy15/",
             "Insta Multi Image" to "https://www.instagram.com/p/Dg3cixIjprl/",
             "Insta Video Post" to "https://www.instagram.com/reel/DgfnGKDOMP_/",
-            "Insta Reel" to "https://www.instagram.com/reel/DdyhbfkMfjT/"
+            "Insta Reel" to "https://www.instagram.com/reel/DdyhbfkMfjT/",
+            "Reddit Text" to "https://www.reddit.com/r/germany/s/ccUG8NtWPW",
+            "Reddit Image" to "https://www.reddit.com/r/ProgrammerHumor/s/zaXH8KpaXT",
+            "Reddit Multi Image" to "https://www.reddit.com/r/whatisit/s/52xSiSoGWY",
+            "Reddit Video" to "https://www.reddit.com/r/interestingasfuck/s/447PhTb4Hx"
         )
     }
 
@@ -388,7 +415,7 @@ private fun openUrl(
 fun BookmarksEmptyStatePreview() {
     MaterialTheme {
         BookmarksContent(
-            state = BookmarksUiState(),
+            state = BookmarksUiState(isLoading = false),
             navItems = emptyList(),
             filteredBookmarks = emptyList(),
             onToggleSearchExpanded = {},
@@ -427,7 +454,7 @@ fun BookmarksGridStatePreview() {
 
     MaterialTheme {
         BookmarksContent(
-            state = BookmarksUiState(bookmarks = mockBookmarks),
+            state = BookmarksUiState(bookmarks = mockBookmarks, isLoading = false),
             navItems = mockNavItems,
             filteredBookmarks = mockBookmarks,
             onToggleSearchExpanded = {},

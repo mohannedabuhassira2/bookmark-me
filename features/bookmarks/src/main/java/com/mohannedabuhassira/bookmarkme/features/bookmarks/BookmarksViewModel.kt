@@ -22,7 +22,7 @@ data class BookmarksUiState(
     val selectedAppKey: String? = null,
     val searchQuery: String = "",
     val isSearchExpanded: Boolean = false,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val isAddDialogOpen: Boolean = false,
     val isAddingLink: Boolean = false
 )

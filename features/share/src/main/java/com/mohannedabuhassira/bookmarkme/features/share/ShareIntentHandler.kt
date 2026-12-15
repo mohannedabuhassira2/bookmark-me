@@ -58,7 +58,6 @@ class ShareIntentHandler @Inject constructor(
                 title = finalTitle,
                 domain = domain,
                 thumbnailUrl = metadata.previewImageUrl,
-                faviconUrl = metadata.faviconUrl,
                 description = metadata.description
             )
 
