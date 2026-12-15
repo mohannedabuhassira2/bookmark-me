@@ -23,6 +23,12 @@ enum class SupportedApp(
         displayName = "Instagram",
         domains = listOf("instagram.com"),
         brandColorHex = 0xFFE4405FL
+    ),
+    REDDIT(
+        appKey = "reddit",
+        displayName = "Reddit",
+        domains = listOf("reddit.com", "redd.it"),
+        brandColorHex = 0xFFFF4500L
     );
 
     val faviconUrl: String
