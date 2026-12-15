@@ -26,5 +26,6 @@ object ImageLoaderModule {
                 .addInterceptor(crawlerUserAgentInterceptor)
                 .build()
         }
+        .crossfade(true)
         .build()
 }

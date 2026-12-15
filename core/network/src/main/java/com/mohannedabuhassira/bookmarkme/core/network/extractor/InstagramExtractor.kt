@@ -14,9 +14,9 @@ class InstagramMetadataExtractor : SiteMetadataExtractor {
         return UrlMetadata(
             url = url,
             title = title ?: "Instagram Post",
-            description = description?.takeIf { it.isNotBlank() },
+            description = description,
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
-            faviconUrl = unfurlResult?.favicon?.toString()
+            app = supportedApp
         )
     }
 
@@ -25,22 +25,25 @@ class InstagramMetadataExtractor : SiteMetadataExtractor {
      * e.g. "WE THE URBAN (@wetheurban) • Instagram reel" -> "WE THE URBAN (@wetheurban)"
      */
     private fun String.toCleanTitle(): String? =
-        replace(TITLE_SUFFIX_REGEX, "").trim().takeIf { it.isNotBlank() }
+        replace(TITLE_SUFFIX_REGEX, "")
+            .trim()
+            .takeIf { it.isNotBlank() }
 
     /**
      * Cleans an Instagram og:description by extracting the caption from quotes if present,
      * e.g. '70K likes, 671 comments - nba on Dec 12: "caption"' -> "caption".
+     * The closing quote is optional, since long captions may be truncated without one.
      * Returns null if no caption is present (to avoid showing raw likes/comments stats).
      */
     private fun String.toCleanDescription(): String? =
         CAPTION_REGEX.find(this)
             ?.groupValues
-            ?.getOrNull(1)
+            ?.get(1)
             ?.trim()
             ?.takeIf { it.isNotBlank() }
 
     private companion object {
         val TITLE_SUFFIX_REGEX = Regex("""\s*•\s*Instagram.*$""", RegexOption.IGNORE_CASE)
-        val CAPTION_REGEX = Regex(""".*?:\s*"(.+)"\.?\s*$""", RegexOption.DOT_MATCHES_ALL)
+        val CAPTION_REGEX = Regex(""".*?:\s*"(.+?)"?\.?\s*$""", RegexOption.DOT_MATCHES_ALL)
     }
 }
