@@ -8,23 +8,22 @@ class RedditMetadataExtractor : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.REDDIT
 
     override fun extract(url: String, domain: String, unfurlResult: UnfurlResult?): UrlMetadata {
-        val title = unfurlResult?.title?.toCleanTitle()
-        val description = unfurlResult?.title?.toSource()
+        val rawTitle = unfurlResult?.title
+        val cleanTitle = rawTitle?.toCleanTitle() ?: rawTitle
+        val description = rawTitle?.toSource() ?: unfurlResult?.description
 
         return UrlMetadata(
             url = url,
-            title = title ?: "Reddit Post",
-            description = description,
+            title = cleanTitle ?: "Reddit Post",
+            description = description?.takeIf { it.isNotBlank() },
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
             app = supportedApp
         )
     }
 
     /**
-     * Strips Reddit's "From ... on Reddit" prefix from the og:title.
+     * Strips Reddit's "From ... on Reddit" prefix from the og:title if present.
      * e.g. "From the ProgrammerHumor community on Reddit: thisWillNeverNotBeFunny" -> "thisWillNeverNotBeFunny"
-     *      "From HeroWarsDominionEra's profile on Reddit: Come try!" -> "Come try!"
-     * Returns null for text posts, which have nothing after the prefix.
      */
     private fun String.toCleanTitle(): String? =
         replace(TITLE_PREFIX_REGEX, "")

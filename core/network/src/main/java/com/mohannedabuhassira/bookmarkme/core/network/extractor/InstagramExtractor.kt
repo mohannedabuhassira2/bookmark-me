@@ -8,13 +8,16 @@ class InstagramMetadataExtractor : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.INSTAGRAM
 
     override fun extract(url: String, domain: String, unfurlResult: UnfurlResult?): UrlMetadata {
-        val title = unfurlResult?.title?.toCleanTitle()
-        val description = unfurlResult?.description?.toCleanDescription()
+        val rawTitle = unfurlResult?.title
+        val rawDescription = unfurlResult?.description
+
+        val cleanTitle = rawTitle?.toCleanTitle() ?: rawTitle
+        val cleanDescription = rawDescription?.toCleanDescription() ?: rawDescription
 
         return UrlMetadata(
             url = url,
-            title = title ?: "Instagram Post",
-            description = description,
+            title = cleanTitle ?: "Instagram Post",
+            description = cleanDescription?.takeIf { it.isNotBlank() },
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
             app = supportedApp
         )
@@ -24,23 +27,16 @@ class InstagramMetadataExtractor : SiteMetadataExtractor {
      * Cleans an Instagram og:title by stripping trailing " • Instagram..." suffixes.
      * e.g. "WE THE URBAN (@wetheurban) • Instagram reel" -> "WE THE URBAN (@wetheurban)"
      */
-    private fun String.toCleanTitle(): String? =
-        replace(TITLE_SUFFIX_REGEX, "")
-            .trim()
-            .takeIf { it.isNotBlank() }
+    private fun String.toCleanTitle(): String =
+        replace(TITLE_SUFFIX_REGEX, "").trim()
 
     /**
      * Cleans an Instagram og:description by extracting the caption from quotes if present,
      * e.g. '70K likes, 671 comments - nba on Dec 12: "caption"' -> "caption".
-     * The closing quote is optional, since long captions may be truncated without one.
-     * Returns null if no caption is present (to avoid showing raw likes/comments stats).
+     * If no quote caption is found, returns the original string as it is.
      */
-    private fun String.toCleanDescription(): String? =
-        CAPTION_REGEX.find(this)
-            ?.groupValues
-            ?.get(1)
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
+    private fun String.toCleanDescription(): String =
+        CAPTION_REGEX.find(this)?.groupValues?.getOrNull(1)?.trim() ?: this
 
     private companion object {
         val TITLE_SUFFIX_REGEX = Regex("""\s*•\s*Instagram.*$""", RegexOption.IGNORE_CASE)
