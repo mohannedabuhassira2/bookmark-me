@@ -5,6 +5,8 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -291,24 +293,38 @@ fun AddLinkDialog(
 ) {
     var linkInput by remember { mutableStateOf("") }
 
-    val presetLinks = remember {
+    val groupedPresets = remember {
         listOf(
-            "YT Video" to "https://www.youtube.com/watch?v=hQncT4Hswhw",
-            "YT Short" to "https://www.youtube.com/shorts/UE6J-XG6I4M",
-            "YT Post" to "https://youtube.com/post/Ugkxkl4GNHc3Ya1bk-iVh1MRD85WGdLmOzeq?si=LEoLG7HaKHzv5KWE",
-            "FB Image" to "https://www.facebook.com/permalink.php?story_fbid=pfbid031iWecehza9M42V7fQvAHCprh1wBMXLjh7goB8upJMUrRCQQ6LtaS9YV5K3vohhJ1l&id=61576747526892",
-            "FB Text" to "https://www.facebook.com/haithem.ezzat/posts/pfbid02xwePk7yy5mUNLGsFMs6JtLpLhF8ysyMVNJ3baCgx7yVHQmimeFMqKPwNy15npDS8l",
-            "FB Video" to "https://fb.watch/LvIFdZeWjk/",
-            "FB Multi Image" to "https://www.facebook.com/NASA/posts/pfbid02TG4Fn2heRmMP3WFu7Yg6JZVAXNbiRuMrfzL3E6LZ6YrWo7j8ncWHKw56oiSWFQbml",
-            "FB Reel" to "https://www.facebook.com/share/v/19kFLW4jQL/",
-            "Insta Image" to "https://www.instagram.com/p/Dgs331wIy15/",
-            "Insta Multi Image" to "https://www.instagram.com/p/Dg3cixIjprl/",
-            "Insta Video Post" to "https://www.instagram.com/reel/DgfnGKDOMP_/",
-            "Insta Reel" to "https://www.instagram.com/reel/DdyhbfkMfjT/",
-            "Reddit Text" to "https://www.reddit.com/r/germany/s/ccUG8NtWPW",
-            "Reddit Image" to "https://www.reddit.com/r/ProgrammerHumor/s/zaXH8KpaXT",
-            "Reddit Multi Image" to "https://www.reddit.com/r/whatisit/s/52xSiSoGWY",
-            "Reddit Video" to "https://www.reddit.com/r/interestingasfuck/s/447PhTb4Hx"
+            "YouTube" to listOf(
+                "Video" to "https://www.youtube.com/watch?v=hQncT4Hswhw",
+                "Short" to "https://www.youtube.com/shorts/UE6J-XG6I4M",
+                "Post" to "https://youtube.com/post/Ugkxkl4GNHc3Ya1bk-iVh1MRD85WGdLmOzeq?si=LEoLG7HaKHzv5KWE"
+            ),
+            "Facebook" to listOf(
+                "Image" to "https://www.facebook.com/permalink.php?story_fbid=pfbid031iWecehza9M42V7fQvAHCprh1wBMXLjh7goB8upJMUrRCQQ6LtaS9YV5K3vohhJ1l&id=61576747526892",
+                "Text" to "https://www.facebook.com/haithem.ezzat/posts/pfbid02xwePk7yy5mUNLGsFMs6JtLpLhF8ysyMVNJ3baCgx7yVHQmimeFMqKPwNy15npDS8l",
+                "Video" to "https://fb.watch/LvIFdZeWjk/",
+                "Multi Image" to "https://www.facebook.com/NASA/posts/pfbid02TG4Fn2heRmMP3WFu7Yg6JZVAXNbiRuMrfzL3E6LZ6YrWo7j8ncWHKw56oiSWFQbml",
+                "Reel" to "https://www.facebook.com/share/v/19kFLW4jQL/"
+            ),
+            "Instagram" to listOf(
+                "Image" to "https://www.instagram.com/p/Dgs331wIy15/",
+                "Multi Image" to "https://www.instagram.com/p/Dg3cixIjprl/",
+                "Video Post" to "https://www.instagram.com/reel/DgfnGKDOMP_/",
+                "Reel" to "https://www.instagram.com/reel/DdyhbfkMfjT/"
+            ),
+            "Reddit" to listOf(
+                "Text" to "https://www.reddit.com/r/germany/s/ccUG8NtWPW",
+                "Image" to "https://www.reddit.com/r/ProgrammerHumor/s/zaXH8KpaXT",
+                "Multi Image" to "https://www.reddit.com/r/whatisit/s/52xSiSoGWY",
+                "Video" to "https://www.reddit.com/r/interestingasfuck/s/447PhTb4Hx"
+            ),
+            "Threads" to listOf(
+                "Text" to "https://www.threads.com/share/HsSL49Ki9",
+                "Image" to "https://www.threads.com/share/F5OaS6G_2",
+                "Multi Image" to "https://www.threads.com/share/Is7t_pxJM",
+                "Video" to "https://www.threads.com/share/FL4J7lmvO"
+            )
         )
     }
 
@@ -351,16 +367,40 @@ fun AddLinkDialog(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 200.dp)
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    presetLinks.forEach { (label, url) ->
-                        AssistChip(
-                            onClick = { linkInput = url },
-                            label = { Text(label) },
-                            enabled = !isAdding
-                        )
+                    groupedPresets.forEachIndexed { index, (appName, links) ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = appName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                links.forEach { (label, url) ->
+                                    AssistChip(
+                                        onClick = { linkInput = url },
+                                        label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                                        enabled = !isAdding
+                                    )
+                                }
+                            }
+                        }
+                        if (index < groupedPresets.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
                     }
                 }
 

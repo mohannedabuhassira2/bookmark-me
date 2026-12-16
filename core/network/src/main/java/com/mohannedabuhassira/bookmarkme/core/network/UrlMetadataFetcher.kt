@@ -7,6 +7,7 @@ import com.mohannedabuhassira.bookmarkme.core.network.extractor.FacebookMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.InstagramMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.RedditMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.SiteMetadataExtractor
+import com.mohannedabuhassira.bookmarkme.core.network.extractor.ThreadsMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.YouTubeMetadataExtractor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,7 +44,8 @@ class UrlMetadataFetcherImpl @Inject constructor(
         SupportedApp.YOUTUBE to YouTubeMetadataExtractor(),
         SupportedApp.FACEBOOK to FacebookMetadataExtractor(),
         SupportedApp.INSTAGRAM to InstagramMetadataExtractor(),
-        SupportedApp.REDDIT to RedditMetadataExtractor()
+        SupportedApp.REDDIT to RedditMetadataExtractor(),
+        SupportedApp.THREADS to ThreadsMetadataExtractor()
     )
 
     override suspend fun fetchMetadata(url: String): UrlMetadata = withContext(Dispatchers.IO) {

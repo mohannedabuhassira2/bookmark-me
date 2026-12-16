@@ -29,6 +29,12 @@ enum class SupportedApp(
         displayName = "Reddit",
         domains = listOf("reddit.com", "redd.it"),
         brandColorHex = 0xFFFF4500L
+    ),
+    THREADS(
+        appKey = "threads",
+        displayName = "Threads",
+        domains = listOf("threads.net", "threads.com"),
+        brandColorHex = 0xFF181818L
     );
 
     val faviconUrl: String
