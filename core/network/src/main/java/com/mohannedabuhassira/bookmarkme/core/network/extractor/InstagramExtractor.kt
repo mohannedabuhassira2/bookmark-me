@@ -2,44 +2,35 @@ package com.mohannedabuhassira.bookmarkme.core.network.extractor
 
 import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
+import com.mohannedabuhassira.bookmarkme.core.network.UserAgents
+import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataDescription
+import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataTitle
+import com.mohannedabuhassira.bookmarkme.core.network.unfurl.htmlTags
 import me.saket.unfurl.UnfurlResult
 
+/**
+ * Post-processes the unfurl result with metascraper-instagram's rules
+ * (metascraper-instagram/src/index.js).
+ *
+ * - Title: twitter:title, e.g. "WE THE URBAN (@wetheurban) • Instagram reel". Unfurl already
+ *   prefers it, then falls back to og:title and <title> like metascraper's generic title rules.
+ * - Description: og:description as served, e.g. "86K likes, 653 comments - wetheurban on
+ *   December 3, 2026: "caption"". metascraper-instagram has no description rule of its own.
+ * - Image: og:image. metascraper first tries a larger `image_versions2` candidate from the page
+ *   body, but unfurl only reads <head> and Instagram doesn't embed it for crawlers.
+ */
 class InstagramMetadataExtractor : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.INSTAGRAM
 
-    override fun extract(url: String, domain: String, unfurlResult: UnfurlResult?): UrlMetadata {
-        val rawTitle = unfurlResult?.title
-        val rawDescription = unfurlResult?.description
+    override val httpUserAgents: List<String> = listOf(UserAgents.FACEBOOK_CRAWLER)
 
-        val cleanTitle = rawTitle?.toCleanTitle() ?: rawTitle
-        val cleanDescription = rawDescription?.toCleanDescription() ?: rawDescription
-
-        return UrlMetadata(
+    override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata =
+        UrlMetadata(
             url = url,
-            title = cleanTitle ?: "Instagram Post",
-            description = cleanDescription?.takeIf { it.isNotBlank() },
+            title = (unfurlResult?.htmlTags?.meta("twitter:title") ?: unfurlResult?.title)
+                ?.toMetadataTitle() ?: defaultTitle,
+            description = unfurlResult?.description?.toMetadataDescription(),
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
             app = supportedApp
         )
-    }
-
-    /**
-     * Cleans an Instagram og:title by stripping trailing " • Instagram..." suffixes.
-     * e.g. "WE THE URBAN (@wetheurban) • Instagram reel" -> "WE THE URBAN (@wetheurban)"
-     */
-    private fun String.toCleanTitle(): String =
-        replace(TITLE_SUFFIX_REGEX, "").trim()
-
-    /**
-     * Cleans an Instagram og:description by extracting the caption from quotes if present,
-     * e.g. '70K likes, 671 comments - nba on Dec 12: "caption"' -> "caption".
-     * If no quote caption is found, returns the original string as it is.
-     */
-    private fun String.toCleanDescription(): String =
-        CAPTION_REGEX.find(this)?.groupValues?.getOrNull(1)?.trim() ?: this
-
-    private companion object {
-        val TITLE_SUFFIX_REGEX = Regex("""\s*•\s*Instagram.*$""", RegexOption.IGNORE_CASE)
-        val CAPTION_REGEX = Regex(""".*?:\s*"(.+?)"?\.?\s*$""", RegexOption.DOT_MATCHES_ALL)
-    }
 }

@@ -2,32 +2,27 @@ package com.mohannedabuhassira.bookmarkme.core.network.extractor
 
 import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
+import com.mohannedabuhassira.bookmarkme.core.network.UserAgents
+import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataDescription
+import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataTitle
 import me.saket.unfurl.UnfurlResult
 
+/**
+ * metascraper has no Facebook package, so this applies only its generic title, description and
+ * image rules: the page's meta tags as served, e.g. a reel titled
+ * "6.9K views · 515 reactions | Comment ‘BSOAT’ below…".
+ */
 class FacebookMetadataExtractor : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.FACEBOOK
 
-    override fun extract(url: String, domain: String, unfurlResult: UnfurlResult?): UrlMetadata {
-        val rawTitle = unfurlResult?.title
-        val cleanTitle = rawTitle?.toCleanTitle() ?: rawTitle
+    override val httpUserAgents: List<String> = listOf(UserAgents.FACEBOOK_CRAWLER)
 
-        return UrlMetadata(
+    override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata =
+        UrlMetadata(
             url = url,
-            title = cleanTitle ?: "Facebook Post",
-            description = unfurlResult?.description?.takeIf { it.isNotBlank() },
+            title = unfurlResult?.title?.toMetadataTitle() ?: defaultTitle,
+            description = unfurlResult?.description?.toMetadataDescription(),
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
             app = supportedApp
         )
-    }
-
-    /**
-     * Cleans a Facebook og:title by stripping the stats prefix if present,
-     * e.g. "6.5K views · 481 reactions | caption" -> "caption".
-     */
-    private fun String.toCleanTitle(): String =
-        replace(STATS_PREFIX, "").trim()
-
-    private companion object {
-        val STATS_PREFIX = Regex("""^[^|]{1,40}·[^|]{1,40}\|\s*""")
-    }
 }

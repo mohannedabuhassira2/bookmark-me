@@ -9,7 +9,7 @@ enum class SupportedApp(
     YOUTUBE(
         appKey = "youtube",
         displayName = "YouTube",
-        domains = listOf("youtube.com", "youtu.be"),
+        domains = listOf("youtube.com", "youtu.be", "youtube-nocookie.com", "youtubekids.com"),
         brandColorHex = 0xFFFF0000L
     ),
     FACEBOOK(
@@ -35,18 +35,26 @@ enum class SupportedApp(
         displayName = "Threads",
         domains = listOf("threads.net", "threads.com"),
         brandColorHex = 0xFF181818L
+    ),
+    TWITTER(
+        appKey = "twitter",
+        displayName = "X (Twitter)",
+        domains = listOf("x.com", "twitter.com", "t.co"),
+        brandColorHex = 0xFF000000L
     );
 
     val faviconUrl: String
         get() = "https://www.google.com/s2/favicons?domain=${domains.first()}&sz=128"
 
+    /** Whether [host] is one of this app's domains or a subdomain of one, e.g. "m.youtube.com". */
+    fun ownsHost(host: String): Boolean {
+        val cleanHost = host.lowercase().removePrefix("www.")
+        return domains.any { cleanHost == it || cleanHost.endsWith(".$it") }
+    }
+
     companion object {
-        fun fromDomain(domain: String): SupportedApp? {
-            val cleanHost = domain.lowercase().removePrefix("www.")
-            return entries.firstOrNull { app ->
-                app.domains.any { d -> cleanHost == d || cleanHost.endsWith(".$d") }
-            }
-        }
+        fun fromDomain(domain: String): SupportedApp? =
+            entries.firstOrNull { it.ownsHost(domain) }
 
         fun isSupportedDomain(domain: String): Boolean {
             return fromDomain(domain) != null

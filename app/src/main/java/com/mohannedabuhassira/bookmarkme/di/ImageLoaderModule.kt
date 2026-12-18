@@ -2,7 +2,7 @@ package com.mohannedabuhassira.bookmarkme.di
 
 import android.content.Context
 import coil.ImageLoader
-import com.mohannedabuhassira.bookmarkme.core.network.interceptor.CrawlerUserAgentInterceptor
+import com.mohannedabuhassira.bookmarkme.core.network.interceptor.FacebookLookasideInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,11 +19,11 @@ object ImageLoaderModule {
     fun provideImageLoader(
         @ApplicationContext context: Context,
         okHttpClient: OkHttpClient,
-        crawlerUserAgentInterceptor: CrawlerUserAgentInterceptor,
+        facebookLookasideInterceptor: FacebookLookasideInterceptor,
     ): ImageLoader = ImageLoader.Builder(context)
         .okHttpClient {
             okHttpClient.newBuilder()
-                .addInterceptor(crawlerUserAgentInterceptor)
+                .addInterceptor(facebookLookasideInterceptor)
                 .build()
         }
         .crossfade(true)
