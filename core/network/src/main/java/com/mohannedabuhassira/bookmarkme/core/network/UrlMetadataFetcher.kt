@@ -7,6 +7,7 @@ import com.mohannedabuhassira.bookmarkme.core.network.extractor.InstagramMetadat
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.RedditMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.SiteMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.ThreadsMetadataExtractor
+import com.mohannedabuhassira.bookmarkme.core.network.extractor.TikTokMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.TwitterMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.YouTubeMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.unfurl.HtmlTagsUnfurlerExtension
@@ -32,7 +33,8 @@ class UrlMetadataFetcherImpl @Inject constructor(
         SupportedApp.INSTAGRAM to InstagramMetadataExtractor(),
         SupportedApp.REDDIT to RedditMetadataExtractor(),
         SupportedApp.THREADS to ThreadsMetadataExtractor(),
-        SupportedApp.TWITTER to TwitterMetadataExtractor()
+        SupportedApp.TWITTER to TwitterMetadataExtractor(),
+        SupportedApp.TIKTOK to TikTokMetadataExtractor()
     )
 
     private val unfurlers: Map<SupportedApp, Unfurler> = extractors.mapValues { (_, extractor) ->

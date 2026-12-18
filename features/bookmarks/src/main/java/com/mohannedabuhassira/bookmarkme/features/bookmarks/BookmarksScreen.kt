@@ -330,6 +330,13 @@ fun AddLinkDialog(
                 "X Image" to "https://x.com/GaryWilliamsIT/status/2132923288041197660",
                 "X Video" to "https://x.com/IffW/status/2132807990382100682",
                 "X Quote Repost" to "https://x.com/Iorel_X/status/2044804713678258621"
+            ),
+            "TikTok" to listOf(
+                "Video" to "https://www.tiktok.com/@temsbaby/video/7625065799304138005",
+                "Video (Query Params)" to "https://www.tiktok.com/@zaralarsson/video/7608366870659337494?lang=en",
+                "Old Video" to "https://www.tiktok.com/@scout2015/video/6718335390845095173",
+                "Brand Video" to "https://www.tiktok.com/@tiktok/video/7704834703446117662",
+                "Profile" to "https://www.tiktok.com/@nasa"
             )
         )
     }

@@ -41,6 +41,12 @@ enum class SupportedApp(
         displayName = "X (Twitter)",
         domains = listOf("x.com", "twitter.com", "t.co"),
         brandColorHex = 0xFF000000L
+    ),
+    TIKTOK(
+        appKey = "tiktok",
+        displayName = "TikTok",
+        domains = listOf("tiktok.com"),
+        brandColorHex = 0xFFFE2C55
     );
 
     val faviconUrl: String

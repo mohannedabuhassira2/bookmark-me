@@ -180,6 +180,11 @@ fun BookmarkCard(
                     ImageRequest.Builder(context)
                         .data(bookmark.thumbnailUrl)
                         .crossfade(true)
+                        .apply {
+                            if (VideoShareCardCrop.appliesTo(bookmark.thumbnailUrl.orEmpty())) {
+                                transformations(VideoShareCardCrop())
+                            }
+                        }
                         .build()
                 }
 
