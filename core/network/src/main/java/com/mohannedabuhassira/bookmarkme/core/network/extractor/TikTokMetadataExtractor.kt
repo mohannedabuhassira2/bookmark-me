@@ -8,8 +8,6 @@ import com.mohannedabuhassira.bookmarkme.core.network.unfurl.htmlTags
 import me.saket.unfurl.UnfurlResult
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import java.text.DateFormat
-import java.util.Date
 
 /**
  * Post-processes the unfurl result with metascraper-tiktok's rules
@@ -24,8 +22,7 @@ import java.util.Date
  *   TikTok", "… | TikTok"), video pages served to bots use "Watch the full video now! TikTok ·
  *   Name", so the author is also read after " TikTok · ".
  * - Description: og:description through the generic rules. Profiles have one, but posts
- *   don't, so a post gets "Video posted on Apr 5, 2026" instead, dated by metascraper's date
- *   rule: a post ID's top 32 bits are its creation time in seconds.
+ *   don't, so a post gets "Video by Tems" instead.
  * - Image: og:image through the generic rules: the profile avatar, or for a post a square share
  *   card with the vertical video in the middle, which the app crops.
  */
@@ -46,7 +43,7 @@ class TikTokMetadataExtractor : SiteMetadataExtractor {
             url = url,
             title = (title ?: unfurlResult?.title)?.toMetadataTitle() ?: defaultTitle,
             description = unfurlResult?.description?.toMetadataDescription()
-                ?: urls.firstNotNullOfOrNull { it.postSummary() },
+                ?: postSummary(urls, authorName ?: username?.let { "@$it" }),
             previewImageUrl = unfurlResult?.thumbnail?.toString(),
             app = supportedApp
         )
@@ -67,14 +64,13 @@ class TikTokMetadataExtractor : SiteMetadataExtractor {
             ?.removePrefix("@")
             ?.ifEmpty { null }
 
-    /** "Video posted on Apr 5, 2026" for tiktok.com/@user/video/<id>, or "Photos …" for /photo/. */
-    private fun HttpUrl.postSummary(): String? {
-        val typeIndex = pathSegments.indexOfFirst { it in POST_TYPES }
-        if (typeIndex < 0) return null
-        val postId = pathSegments.getOrNull(typeIndex + 1)?.toLongOrNull() ?: return null
-        val postedAt = Date((postId ushr 32) * 1000)
-        val type = POST_TYPES.getValue(pathSegments[typeIndex])
-        return "$type posted on ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(postedAt)}"
+    /** "Video by Tems" for tiktok.com/@user/video/…, or "Photos by Tems" for /photo/. */
+    private fun postSummary(urls: List<HttpUrl>, author: String?): String? {
+        if (author == null) return null
+        val type = urls.firstNotNullOfOrNull { url ->
+            url.pathSegments.firstNotNullOfOrNull { POST_TYPES[it] }
+        } ?: return null
+        return "$type by $author"
     }
 
     private companion object {
