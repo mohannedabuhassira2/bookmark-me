@@ -324,6 +324,12 @@ fun AddLinkDialog(
                 "Image" to "https://www.threads.com/share/F5OaS6G_2",
                 "Multi Image" to "https://www.threads.com/share/Is7t_pxJM",
                 "Video" to "https://www.threads.com/share/FL4J7lmvO"
+            ),
+            "X (Twitter)" to listOf(
+                "X Text" to "https://x.com/__adi18/status/2133902915517710842?s=20",
+                "X Image" to "https://x.com/GaryWilliamsIT/status/2132923288041197660",
+                "X Video" to "https://x.com/IffW/status/2132807990382100682",
+                "X Quote Repost" to "https://x.com/Iorel_X/status/2044804713678258621"
             )
         )
     }
