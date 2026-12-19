@@ -44,6 +44,7 @@ dependencies {
     implementation(project(":navigation"))
     implementation(project(":features:bookmarks"))
     implementation(project(":features:share"))
+    implementation(libs.metascraper.lite)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

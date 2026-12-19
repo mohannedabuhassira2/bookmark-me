@@ -2,11 +2,11 @@ package com.mohannedabuhassira.bookmarkme.di
 
 import android.content.Context
 import coil.ImageLoader
-import com.mohannedabuhassira.bookmarkme.core.network.interceptor.FacebookLookasideInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.mohannedabuhassira.metascraperlite.MetascraperLiteImageInterceptor
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import javax.inject.Singleton
@@ -18,12 +18,11 @@ object ImageLoaderModule {
     @Singleton
     fun provideImageLoader(
         @ApplicationContext context: Context,
-        okHttpClient: OkHttpClient,
-        facebookLookasideInterceptor: FacebookLookasideInterceptor,
+        okHttpClient: OkHttpClient
     ): ImageLoader = ImageLoader.Builder(context)
         .okHttpClient {
             okHttpClient.newBuilder()
-                .addInterceptor(facebookLookasideInterceptor)
+                .addInterceptor(MetascraperLiteImageInterceptor())
                 .build()
         }
         .crossfade(true)
