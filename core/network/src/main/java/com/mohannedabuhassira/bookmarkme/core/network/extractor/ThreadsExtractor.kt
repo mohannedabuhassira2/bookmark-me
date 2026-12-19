@@ -19,9 +19,9 @@ class ThreadsMetadataExtractor : SiteMetadataExtractor {
     override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata =
         UrlMetadata(
             url = url,
+            site = site(url),
             title = unfurlResult?.title?.toMetadataTitle() ?: defaultTitle,
             description = unfurlResult?.description?.toMetadataDescription(),
-            previewImageUrl = unfurlResult?.thumbnail?.toString(),
-            app = supportedApp
+            previewImageUrl = unfurlResult?.thumbnail?.toString()
         )
 }

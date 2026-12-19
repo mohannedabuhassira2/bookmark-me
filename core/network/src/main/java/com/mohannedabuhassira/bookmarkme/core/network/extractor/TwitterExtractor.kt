@@ -13,22 +13,21 @@ class TwitterMetadataExtractor : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.TWITTER
 
     override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata {
-        val tags = unfurlResult?.htmlTags
-        val ogTitle = if (tags != null) tags.meta("og:title") else unfurlResult?.title
+        // X serves the same og: and twitter: title and description, so unfurl's stand in for
+        // metascraper-x's og:title and og:description. Its og:image differs on profiles (the
+        // avatar, where twitter:image is the banner), so that one is read from the tags.
+        val pageTitle = unfurlResult?.title
         val username = profileUsername(url) ?: profileUsername(unfurlResult?.url?.toString())
-        val title = username?.let { toProfileTitle(it, ogTitle?.toAuthorName()) } ?: unfurlResult?.title
-        val description = tags?.meta("og:description")
-            ?: ogTitle?.toPostText()
-            ?: unfurlResult?.description
-        val image = tags?.metaUrl("og:image")?.toLargeProfileImage()
-            ?: unfurlResult?.thumbnail?.toString()
+        val title = username?.let { toProfileTitle(it, pageTitle?.toAuthorName()) } ?: pageTitle
+        val description = unfurlResult?.description ?: pageTitle?.toPostText()
+        val image = unfurlResult?.thumbnail?.toString()
 
         return UrlMetadata(
             url = url,
+            site = site(url),
             title = title?.toMetadataTitle() ?: defaultTitle,
             description = description?.toMetadataDescription(),
-            previewImageUrl = image,
-            app = supportedApp
+            previewImageUrl = image
         )
     }
 

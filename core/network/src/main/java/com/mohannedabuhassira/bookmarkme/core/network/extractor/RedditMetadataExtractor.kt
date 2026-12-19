@@ -22,10 +22,10 @@ class RedditMetadataExtractor : SiteMetadataExtractor {
         val tags = unfurlResult?.htmlTags
         return UrlMetadata(
             url = url,
+            site = site(url),
             title = (tags?.documentTitle ?: unfurlResult?.title)?.toMetadataTitle() ?: defaultTitle,
-            description = (tags?.meta("description") ?: unfurlResult?.description)?.toMetadataDescription(),
-            previewImageUrl = tags?.metaUrl("og:image") ?: unfurlResult?.thumbnail?.toString(),
-            app = supportedApp
+            description = (tags?.description ?: unfurlResult?.description)?.toMetadataDescription(),
+            previewImageUrl = unfurlResult?.thumbnail?.toString()
         )
     }
 }

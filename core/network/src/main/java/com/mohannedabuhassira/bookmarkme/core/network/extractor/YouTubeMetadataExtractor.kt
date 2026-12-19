@@ -4,12 +4,11 @@ import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataDescription
 import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataTitle
-import com.mohannedabuhassira.bookmarkme.core.network.unfurl.htmlTags
+import java.net.URI
+import java.util.concurrent.TimeUnit
 import me.saket.unfurl.UnfurlResult
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.net.URI
-import java.util.concurrent.TimeUnit
 
 class YouTubeMetadataExtractor(okHttpClient: OkHttpClient) : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.YOUTUBE
@@ -20,14 +19,14 @@ class YouTubeMetadataExtractor(okHttpClient: OkHttpClient) : SiteMetadataExtract
 
     override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata {
         val video = parseVideo(url) ?: parseVideo(unfurlResult?.url?.toString())
-        // metascraper-youtube reads <title>, then falls back to the generic title rules.
-        val rawTitle = unfurlResult?.htmlTags?.documentTitle ?: unfurlResult?.title
+        // metascraper-youtube reads <title>, which is the same title plus " - YouTube".
+        val rawTitle = unfurlResult?.title
         return UrlMetadata(
             url = url,
+            site = site(url),
             title = rawTitle?.replaceFirst(TITLE_SUFFIX, "")?.toMetadataTitle(),
             description = unfurlResult?.description?.toMetadataDescription(),
-            previewImageUrl = video?.let(::thumbnailUrl) ?: unfurlResult?.thumbnail?.toString(),
-            app = supportedApp
+            previewImageUrl = video?.let(::thumbnailUrl) ?: unfurlResult?.thumbnail?.toString()
         )
     }
 

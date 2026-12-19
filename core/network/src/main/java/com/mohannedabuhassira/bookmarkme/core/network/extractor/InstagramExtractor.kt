@@ -5,7 +5,6 @@ import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.UserAgents
 import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataDescription
 import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataTitle
-import com.mohannedabuhassira.bookmarkme.core.network.unfurl.htmlTags
 import me.saket.unfurl.UnfurlResult
 
 /**
@@ -27,10 +26,10 @@ class InstagramMetadataExtractor : SiteMetadataExtractor {
     override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata =
         UrlMetadata(
             url = url,
-            title = (unfurlResult?.htmlTags?.meta("twitter:title") ?: unfurlResult?.title)
+            site = site(url),
+            title = unfurlResult?.title
                 ?.toMetadataTitle() ?: defaultTitle,
             description = unfurlResult?.description?.toMetadataDescription(),
-            previewImageUrl = unfurlResult?.thumbnail?.toString(),
-            app = supportedApp
+            previewImageUrl = unfurlResult?.thumbnail?.toString()
         )
 }

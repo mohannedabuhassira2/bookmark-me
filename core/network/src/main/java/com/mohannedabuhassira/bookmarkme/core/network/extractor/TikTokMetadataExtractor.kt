@@ -4,7 +4,6 @@ import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataDescription
 import com.mohannedabuhassira.bookmarkme.core.network.text.toMetadataTitle
-import com.mohannedabuhassira.bookmarkme.core.network.unfurl.htmlTags
 import me.saket.unfurl.UnfurlResult
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -30,8 +29,8 @@ class TikTokMetadataExtractor : SiteMetadataExtractor {
     override val supportedApp: SupportedApp = SupportedApp.TIKTOK
 
     override fun extract(url: String, unfurlResult: UnfurlResult?): UrlMetadata {
-        val ogTitle = unfurlResult?.htmlTags?.meta("og:title")
-        val authorName = ogTitle?.toAuthorName()
+        // metascraper-tiktok reads og:title; TikTok serves the same twitter:title, which unfurl picks.
+        val authorName = unfurlResult?.title?.toAuthorName()
         val urls = listOfNotNull(url.trim().toHttpUrlOrNull(), unfurlResult?.url)
         val username = urls.firstNotNullOfOrNull { it.handle() }
         val title = when {
@@ -41,11 +40,11 @@ class TikTokMetadataExtractor : SiteMetadataExtractor {
 
         return UrlMetadata(
             url = url,
+            site = site(url),
             title = (title ?: unfurlResult?.title)?.toMetadataTitle() ?: defaultTitle,
             description = unfurlResult?.description?.toMetadataDescription()
                 ?: postSummary(urls, authorName ?: username?.let { "@$it" }),
-            previewImageUrl = unfurlResult?.thumbnail?.toString(),
-            app = supportedApp
+            previewImageUrl = unfurlResult?.thumbnail?.toString()
         )
     }
 
