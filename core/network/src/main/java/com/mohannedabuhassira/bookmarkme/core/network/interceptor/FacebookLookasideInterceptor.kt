@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.bookmarkme.core.network.interceptor
 
-import com.mohannedabuhassira.bookmarkme.core.network.UserAgents
+import com.mohannedabuhassira.metascraperlite.UserAgents
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject

@@ -18,8 +18,7 @@ coroutines = "1.11.0"
 palette = "1.1.0"
 coil = "2.7.0"
 okhttp = "5.5.1"
-jsoup = "1.24.1"
-unfurl = "2.3.0"
+metascraperLite = "0.1.0-SNAPSHOT"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -61,8 +60,7 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 
 # Network
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
-jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
-me-unfurl = { group = "me.saket.unfurl", name = "unfurl", version.ref = "unfurl" }
+metascraper-lite = { group = "com.mohannedabuhassira", name = "metascraper-lite", version.ref = "metascraperLite" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

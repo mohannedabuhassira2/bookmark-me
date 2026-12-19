@@ -22,9 +22,8 @@ android {
 dependencies {
     implementation(project(":core:common"))
 
+    implementation(libs.metascraper.lite)
     implementation(libs.okhttp)
-    implementation(libs.jsoup)
-    implementation(libs.me.unfurl)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.hilt.android)

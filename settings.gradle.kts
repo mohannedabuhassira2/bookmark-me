@@ -15,6 +15,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // metascraper-lite, published by ../MetascraperLite/scripts/publish-local.sh
+        mavenLocal {
+            content {
+                includeGroup("com.mohannedabuhassira")
+            }
+        }
     }
 }
 
