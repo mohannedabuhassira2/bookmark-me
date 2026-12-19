@@ -50,7 +50,7 @@ enum class SupportedApp(
     );
 
     val faviconUrl: String
-        get() = "https://www.google.com/s2/favicons?domain=${domains.first()}&sz=128"
+        get() = Favicons.url(domains.first())
 
     /** Whether [host] is one of this app's domains or a subdomain of one, e.g. "m.youtube.com". */
     fun ownsHost(host: String): Boolean {
@@ -61,9 +61,5 @@ enum class SupportedApp(
     companion object {
         fun fromDomain(domain: String): SupportedApp? =
             entries.firstOrNull { it.ownsHost(domain) }
-
-        fun isSupportedDomain(domain: String): Boolean {
-            return fromDomain(domain) != null
-        }
     }
 }

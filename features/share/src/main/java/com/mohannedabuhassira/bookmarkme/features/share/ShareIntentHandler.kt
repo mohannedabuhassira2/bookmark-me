@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.bookmarkme.features.share
 
 import android.content.Intent
-import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
+import com.mohannedabuhassira.bookmarkme.core.common.Site
 import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadataFetcher
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
@@ -15,7 +15,6 @@ import javax.inject.Singleton
 
 sealed class ShareResult {
     data class Success(val bookmark: BookmarkEntity) : ShareResult()
-    data class UnsupportedDomain(val domain: String) : ShareResult()
     data object NoUrlFound : ShareResult()
     data object InvalidIntent : ShareResult()
 }
@@ -43,12 +42,6 @@ class ShareIntentHandler @Inject constructor(
             return
         }
 
-        val domain = UrlUtils.extractDomain(extractedUrl)
-        if (!SupportedApp.isSupportedDomain(domain)) {
-            onResult(ShareResult.UnsupportedDomain(domain))
-            return
-        }
-
         scope.launch(Dispatchers.IO) {
             val metadata = fetcher.fetchMetadata(extractedUrl)
             val finalTitle = metadata.title ?: extractedUrl
@@ -56,8 +49,9 @@ class ShareIntentHandler @Inject constructor(
             val bookmark = BookmarkEntity(
                 url = extractedUrl,
                 title = finalTitle,
-                domain = domain,
+                domain = metadata.site.domain,
                 thumbnailUrl = metadata.previewImageUrl,
+                siteName = (metadata.site as? Site.Other)?.siteName,
                 description = metadata.description
             )
 

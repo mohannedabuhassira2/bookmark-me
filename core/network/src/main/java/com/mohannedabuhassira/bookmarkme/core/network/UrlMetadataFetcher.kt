@@ -3,6 +3,7 @@ package com.mohannedabuhassira.bookmarkme.core.network
 import com.mohannedabuhassira.bookmarkme.core.common.SupportedApp
 import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.FacebookMetadataExtractor
+import com.mohannedabuhassira.bookmarkme.core.network.extractor.GenericMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.InstagramMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.RedditMetadataExtractor
 import com.mohannedabuhassira.bookmarkme.core.network.extractor.SiteMetadataExtractor
@@ -13,7 +14,6 @@ import com.mohannedabuhassira.bookmarkme.core.network.extractor.YouTubeMetadataE
 import com.mohannedabuhassira.bookmarkme.core.network.unfurl.HtmlTagsUnfurlerExtension
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import me.saket.unfurl.UnfurlResult
 import me.saket.unfurl.Unfurler
 import okhttp3.OkHttpClient
 import javax.inject.Inject
@@ -37,25 +37,32 @@ class UrlMetadataFetcherImpl @Inject constructor(
         SupportedApp.TIKTOK to TikTokMetadataExtractor()
     )
 
+    private val genericExtractor = GenericMetadataExtractor()
+
     private val unfurlers: Map<SupportedApp, Unfurler> = extractors.mapValues { (_, extractor) ->
-        Unfurler(
-            httpClient = okHttpClient,
-            extensions = listOf(
-                HtmlTagsUnfurlerExtension(extractor.httpUserAgents)
-            )
-        )
+        unfurler(okHttpClient, extractor.httpUserAgents)
     }
 
-    override suspend fun fetchMetadata(url: String): UrlMetadata = withContext(Dispatchers.IO) {
-        val app = requireNotNull(SupportedApp.fromDomain(UrlUtils.extractDomain(url)))
-        val extractor = requireNotNull(extractors[app])
+    private val genericUnfurler: Unfurler = unfurler(okHttpClient, genericExtractor.httpUserAgents)
 
-        val result: UnfurlResult? = try {
-            requireNotNull(unfurlers[app]).unfurl(url)
+    override suspend fun fetchMetadata(url: String): UrlMetadata = withContext(Dispatchers.IO) {
+        val app = SupportedApp.fromDomain(UrlUtils.extractDomain(url))
+        val unfurler = app?.let { unfurlers.getValue(it) } ?: genericUnfurler
+
+        val result = try {
+            unfurler.unfurl(url)
         } catch (_: Exception) {
             null
         }
 
-        return@withContext extractor.extract(url = url, unfurlResult = result)
+        return@withContext when (app) {
+            null -> genericExtractor.extract(url = url, unfurlResult = result)
+            else -> extractors.getValue(app).extract(url = url, unfurlResult = result)
+        }
     }
+
+    private fun unfurler(okHttpClient: OkHttpClient, httpUserAgents: List<String>) = Unfurler(
+        httpClient = okHttpClient,
+        extensions = listOf(HtmlTagsUnfurlerExtension(httpUserAgents))
+    )
 }

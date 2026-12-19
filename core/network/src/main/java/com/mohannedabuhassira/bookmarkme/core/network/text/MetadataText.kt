@@ -35,4 +35,7 @@ fun String.toMetadataDescription(): String? =
         .replace(TRAILING_DOTS, ELLIPSIS)
         .ifEmpty { null }
 
+/** A site name, as metascraper `publisher()` cleans it: condensed whitespace. Null when empty. */
+fun String.toMetadataSiteName(): String? = Whitespace.condense(this).ifEmpty { null }
+
 private fun titleize(input: String): String = SmartQuotes.apply(Whitespace.condense(input))

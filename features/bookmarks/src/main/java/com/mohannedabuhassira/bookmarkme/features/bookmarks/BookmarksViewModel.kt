@@ -91,9 +91,6 @@ class BookmarksViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isAddDialogOpen = false)
                     onResult(true, "Saved bookmark from ${result.bookmark.domain}")
                 }
-                is ShareResult.UnsupportedDomain -> {
-                    onResult(false, "Sharing from ${result.domain} is not supported yet")
-                }
                 is ShareResult.NoUrlFound -> {
                     onResult(false, "No valid link found in text")
                 }

@@ -23,9 +23,6 @@ class ShareReceiverActivity : ComponentActivity() {
                 is ShareResult.Success -> {
                     Toast.makeText(this, "Saved: ${result.bookmark.domain}", Toast.LENGTH_SHORT).show()
                 }
-                is ShareResult.UnsupportedDomain -> {
-                    Toast.makeText(this, "Sharing from ${result.domain} is not supported yet", Toast.LENGTH_SHORT).show()
-                }
                 is ShareResult.NoUrlFound -> {
                     Toast.makeText(this, "No valid link found in shared text", Toast.LENGTH_SHORT).show()
                 }

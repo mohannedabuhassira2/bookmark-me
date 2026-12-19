@@ -3,37 +3,39 @@ package com.mohannedabuhassira.bookmarkme.core.network.unfurl
 import me.saket.unfurl.UnfurlResult
 import me.saket.unfurl.extension.HtmlMetadataUnfurlerExtension
 import me.saket.unfurl.extension.UnfurlerScope
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jsoup.nodes.Document
 import kotlin.reflect.KClass
 
 /**
- * Unfurl's HTML extension with metascraper's tag order. Fetching, user agents and <head>-only
- * parsing stay unfurl's; only the parsing step is replaced:
- *
- * - title, description and thumbnail follow metascraper's generic rules (og:* before twitter:*),
- *   where unfurl reads twitter:* first.
- * - The page's raw [HtmlTags] ride along as an extra, for site rules that name a specific tag.
+ * Unfurl's HTML extension, unchanged except that the page's [HtmlTags] ride along as an extra.
+ * Every [UnfurlResult] field is unfurl's own.
  */
 class HtmlTagsUnfurlerExtension(
     httpUserAgents: List<String>
 ) : HtmlMetadataUnfurlerExtension(httpUserAgents) {
 
-    override fun UnfurlerScope.extractMetadata(document: Document): UnfurlResult {
-        val tags = HtmlTags.from(document)
-        val title = tags.genericTitle
-        val description = tags.genericDescription
-        // Unfurl tries the next user agent only while a result has no title, description or
-        // extras, so the tags are left off a page that has neither.
-        val hasText = !title.isNullOrBlank() || !description.isNullOrBlank()
+    private val unfurlParser = UnfurlParser()
+
+    override fun UnfurlerScope.extractMetadata(document: Document): UnfurlResult? {
+        val result = with(unfurlParser) { parse(document) } ?: return null
+        // Unfurl tries the next user agent while a result has no title, description or extras,
+        // so a page with neither gets no tags.
+        if (result.title.isNullOrBlank() && result.description.isNullOrBlank()) return result
         return UnfurlResult(
-            url = document.baseUri().toHttpUrl(),
-            title = title,
-            description = description,
-            favicon = null,
-            thumbnail = tags.genericImage?.toHttpUrlOrNull(),
-            extras = if (hasText) mapOf<KClass<*>, Any>(HtmlTags::class to tags) else emptyMap()
+            url = result.url,
+            title = result.title,
+            description = result.description,
+            favicon = result.favicon,
+            thumbnail = result.thumbnail,
+            extras = result.extras + mapOf<KClass<*>, Any>(HtmlTags::class to HtmlTags.from(document))
         )
+    }
+
+    /**
+     * Unfurl's own parser. Kotlin can't call `super` on a member extension, so this subclass
+     * exposes the [extractMetadata] it inherits.
+     */
+    private class UnfurlParser : HtmlMetadataUnfurlerExtension(emptyList()) {
+        fun UnfurlerScope.parse(document: Document): UnfurlResult? = extractMetadata(document)
     }
 }

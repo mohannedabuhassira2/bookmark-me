@@ -1,5 +1,7 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks.components
 
+import com.mohannedabuhassira.bookmarkme.core.common.Site
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,9 +41,22 @@ fun AppIconView(
     faviconUrl: String?,
     domain: String,
     brandColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    @DrawableRes iconRes: Int? = null
 ) {
-    if (!faviconUrl.isNullOrBlank()) {
+    if (iconRes != null) {
+        Box(
+            modifier = modifier.background(brandColor, shape = CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.fillMaxSize(0.6f)
+            )
+        }
+    } else if (!faviconUrl.isNullOrBlank()) {
         AsyncImage(
             model = faviconUrl,
             contentDescription = domain,
@@ -78,9 +93,9 @@ fun AppNavigationRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        items(navItems, key = { it.appKey }) { item ->
+        items(navItems, key = { it.key }) { item ->
             val brandColor = item.brandColor
-            val isSelected = item.appKey == selectedAppKey
+            val isSelected = item.key == selectedAppKey
             val backgroundColor = if (isSelected) {
                 brandColor.copy(alpha = 0.18f)
             } else {
@@ -97,7 +112,7 @@ fun AppNavigationRow(
                     if (isSelected) {
                         onAppSelected(null)
                     } else {
-                        onAppSelected(item.appKey)
+                        onAppSelected(item.key)
                     }
                 },
                 shape = CircleShape,
@@ -113,16 +128,47 @@ fun AppNavigationRow(
                         faviconUrl = item.faviconUrl,
                         domain = item.domain,
                         brandColor = brandColor,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(28.dp),
+                        iconRes = item.iconRes
                     )
                     Text(
-                        text = item.appName,
+                        text = item.name,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * A site's favicon on a light badge, so dark or transparent icons stay visible on any card colour.
+ * Fitted rather than cropped, since favicons are often square logos.
+ */
+@Composable
+fun SiteFavicon(
+    faviconUrl: String?,
+    domain: String,
+    brandColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(6.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, brandColor.copy(alpha = 0.3f))
+    ) {
+        if (faviconUrl.isNullOrBlank()) {
+            AppIconView(faviconUrl = null, domain = domain, brandColor = brandColor)
+        } else {
+            AsyncImage(
+                model = faviconUrl,
+                contentDescription = domain,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.padding(3.dp)
+            )
         }
     }
 }
@@ -224,6 +270,29 @@ fun BookmarkCard(
                         vertical = if (hasThumbnail) 8.dp else 6.dp
                     )
             ) {
+                (appInfo.site as? Site.Other)?.let { site ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(bottom = 6.dp)
+                    ) {
+                        SiteFavicon(
+                            faviconUrl = site.faviconUrl,
+                            domain = site.domain,
+                            brandColor = brandColor,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = site.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
                 // Line 1: Prominent Title
                 Text(
                     text = bookmark.title,
@@ -233,15 +302,16 @@ fun BookmarkCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-
                 // Line 2: Subtitle
-                Text(
-                    text = appInfo.authorOrDomain,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    overflow = TextOverflow.Ellipsis
-                )
+                appInfo.subtitle?.let { subtitle ->
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             // Footer (Timestamp + Delete)

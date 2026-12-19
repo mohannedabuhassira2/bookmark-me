@@ -44,8 +44,7 @@ fun BookmarksScreen(
 
     val filteredBookmarks = remember(state.bookmarks, state.selectedAppKey, state.searchQuery) {
         state.bookmarks.filter { bookmark ->
-            val info = AppInfoProvider.getAppInfo(bookmark)
-            val matchesApp = state.selectedAppKey == null || info.appKey == state.selectedAppKey
+            val matchesApp = state.selectedAppKey == null || bookmark.site.key == state.selectedAppKey
             val matchesSearch = state.searchQuery.isBlank() ||
                 bookmark.title.contains(state.searchQuery, ignoreCase = true) ||
                 bookmark.domain.contains(state.searchQuery, ignoreCase = true) ||
@@ -329,7 +328,8 @@ fun AddLinkDialog(
                 "X Text" to "https://x.com/__adi18/status/2133902915517710842?s=20",
                 "X Image" to "https://x.com/GaryWilliamsIT/status/2132923288041197660",
                 "X Video" to "https://x.com/IffW/status/2132807990382100682",
-                "X Quote Repost" to "https://x.com/Iorel_X/status/2044804713678258621"
+                "X Quote Repost" to "https://x.com/Iorel_X/status/2044804713678258621",
+                "X Profile" to "https://x.com/nasa"
             ),
             "TikTok" to listOf(
                 "Video" to "https://www.tiktok.com/@temsbaby/video/7625065799304138005",
@@ -337,6 +337,20 @@ fun AddLinkDialog(
                 "Old Video" to "https://www.tiktok.com/@scout2015/video/6718335390845095173",
                 "Brand Video" to "https://www.tiktok.com/@tiktok/video/7704834703446117662",
                 "Profile" to "https://www.tiktok.com/@nasa"
+            ),
+            "Other" to listOf(
+                "GitHub Repo" to "https://github.com/saket/unfurl",
+                "Wikipedia" to "https://en.wikipedia.org/wiki/Open_Graph_protocol",
+                "News" to "https://www.bbc.com/news",
+                "LinkedIn" to "https://www.linkedin.com/company/google",
+                "Bluesky" to "https://bsky.app/profile/bsky.app",
+                "Spotify" to "https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02",
+                "Blocked (403)" to "https://stackoverflow.com/questions/11227809",
+                "Medium" to "https://medium.com/androiddevelopers",
+                "Amazon" to "https://www.amazon.com/dp/B09SWW583J",
+                "The Verge" to "https://www.theverge.com/tech",
+                "Android Developers" to "https://developer.android.com/develop/ui/compose",
+                "IMDb" to "https://www.imdb.com/title/tt0111161/"
             )
         )
     }
