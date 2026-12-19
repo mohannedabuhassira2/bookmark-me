@@ -80,6 +80,15 @@ fun AppIconView(
     }
 }
 
+/** A site's brand color washed over the theme's container color, for its cards and selected tab. */
+@Composable
+fun brandTint(brandColor: Color): Color {
+    val baseSurface = MaterialTheme.colorScheme.surfaceContainer
+    return remember(brandColor, baseSurface) {
+        brandColor.copy(alpha = 0.12f).compositeOver(baseSurface)
+    }
+}
+
 @Composable
 fun AppNavigationRow(
     navItems: List<AppNavItem>,
@@ -96,8 +105,9 @@ fun AppNavigationRow(
         items(navItems, key = { it.key }) { item ->
             val brandColor = item.brandColor
             val isSelected = item.key == selectedAppKey
+            val tintedBgColor = brandTint(brandColor)
             val backgroundColor = if (isSelected) {
-                brandColor.copy(alpha = 0.18f)
+                tintedBgColor
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
             }
@@ -194,18 +204,16 @@ fun ShimmerPlaceholder(modifier: Modifier = Modifier) {
 @Composable
 fun BookmarkCard(
     bookmark: BookmarkEntity,
+    site: Site,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val appInfo = remember(bookmark) { AppInfoProvider.getAppInfo(bookmark) }
+    val appInfo = remember(bookmark, site) { AppInfoProvider.getAppInfo(bookmark, site) }
     val brandColor = appInfo.brandColor
 
-    val baseSurface = MaterialTheme.colorScheme.surfaceContainer
-    val tintedBgColor = remember(brandColor, baseSurface) {
-        brandColor.copy(alpha = 0.12f).compositeOver(baseSurface)
-    }
+    val tintedBgColor = brandTint(brandColor)
 
     Card(
         modifier = modifier
@@ -270,27 +278,25 @@ fun BookmarkCard(
                         vertical = if (hasThumbnail) 8.dp else 6.dp
                     )
             ) {
-                (appInfo.site as? Site.Other)?.let { site ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    ) {
-                        SiteFavicon(
-                            faviconUrl = site.faviconUrl,
-                            domain = site.domain,
-                            brandColor = brandColor,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Text(
-                            text = site.name,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 6.dp)
+                ) {
+                    SiteFavicon(
+                        faviconUrl = site.faviconUrl,
+                        domain = site.domain,
+                        brandColor = brandColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = site.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
                 // Line 1: Prominent Title
@@ -360,6 +366,7 @@ fun BookmarkCardPreview() {
                     domain = "facebook.com",
                     thumbnailUrl = null
                 ),
+                site = Site("facebook.com", "Facebook", 0xFF1877F2L),
                 onClick = {},
                 onDelete = {}
             )
@@ -372,6 +379,7 @@ fun BookmarkCardPreview() {
                     domain = "youtube.com",
                     thumbnailUrl = "https://example.com/thumb.jpg"
                 ),
+                site = Site("youtube.com", "YouTube", 0xFFFF0033L),
                 onClick = {},
                 onDelete = {}
             )

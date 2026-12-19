@@ -6,6 +6,7 @@ import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadataFetcher
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
+import com.mohannedabuhassira.bookmarkme.core.storage.SiteEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,7 +23,8 @@ sealed class ShareResult {
 @Singleton
 class ShareIntentHandler @Inject constructor(
     private val fetcher: UrlMetadataFetcher,
-    private val repository: BookmarkRepository
+    private val repository: BookmarkRepository,
+    private val siteColorExtractor: SiteColorExtractor
 ) {
     fun handleSharedIntent(
         intent: Intent?,
@@ -45,13 +47,13 @@ class ShareIntentHandler @Inject constructor(
         scope.launch(Dispatchers.IO) {
             val metadata = fetcher.fetchMetadata(extractedUrl)
             val finalTitle = metadata.title ?: extractedUrl
+            saveSite(metadata.domain, metadata.siteName)
 
             val bookmark = BookmarkEntity(
                 url = extractedUrl,
                 title = finalTitle,
-                domain = metadata.site.domain,
+                domain = metadata.domain,
                 thumbnailUrl = metadata.previewImageUrl,
-                siteName = (metadata.site as? Site.Other)?.siteName,
                 description = metadata.description
             )
 
@@ -62,6 +64,24 @@ class ShareIntentHandler @Inject constructor(
                 onResult(ShareResult.Success(savedBookmark))
             }
         }
+    }
+
+    /**
+     * Saves the site the first time one of its links is saved, with its brand color. Later saves
+     * only fill in the name, when the first page didn't give one.
+     */
+    private suspend fun saveSite(domain: String, name: String?) {
+        val saved = repository.getSite(domain)
+        if (saved != null) {
+            if (saved.name == domain && name != null) {
+                repository.saveSite(saved.copy(name = name))
+            }
+            return
+        }
+
+        val site = Site(domain, name ?: domain, Site.DEFAULT_BRAND_COLOR_HEX)
+        val brandColorHex = siteColorExtractor.brandColorHex(site)
+        repository.saveSite(SiteEntity(site.domain, site.name, brandColorHex))
     }
 
     fun handleUrlText(

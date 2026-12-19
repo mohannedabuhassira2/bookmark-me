@@ -27,4 +27,13 @@ interface BookmarkDao {
 
     @Query("DELETE FROM bookmarks WHERE id = :id")
     suspend fun deleteBookmarkById(id: Long): Int
+
+    @Query("SELECT * FROM sites")
+    fun getAllSites(): Flow<List<SiteEntity>>
+
+    @Query("SELECT * FROM sites WHERE domain = :domain")
+    suspend fun getSite(domain: String): SiteEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSite(site: SiteEntity)
 }

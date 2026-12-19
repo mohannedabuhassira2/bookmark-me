@@ -1,42 +1,30 @@
 package com.mohannedabuhassira.bookmarkme.core.common
 
-/** Where a link comes from: one of the [SupportedApp]s, or any other site. */
-sealed interface Site {
-    /** The host, without "www.", e.g. "m.youtube.com" or "theverge.com". */
-    val domain: String
-
-    /** Groups bookmarks for the filter chips: an app's key, or one shared key for other sites. */
-    val key: String
-
-    val name: String
-    val faviconUrl: String
+/**
+ * The site a bookmark comes from.
+ *
+ * @param domain the host without "www." or "m.", e.g. "youtube.com". Bookmarks are grouped by it.
+ * @param name the site's own name, e.g. "The Verge", or the domain when the site gives none.
+ * @param brandColorHex an ARGB color picked from the site's favicon when it was first saved.
+ */
+data class Site(
+    val domain: String,
+    val name: String,
     val brandColorHex: Long
-
-    data class App(val app: SupportedApp, override val domain: String) : Site {
-        override val key: String get() = app.appKey
-        override val name: String get() = app.displayName
-        override val faviconUrl: String get() = app.faviconUrl
-        override val brandColorHex: Long get() = app.brandColorHex
-    }
-
-    /** [siteName] is the page's publisher, e.g. "The Verge", when it gives one. */
-    data class Other(override val domain: String, val siteName: String? = null) : Site {
-        override val key: String get() = KEY
-        override val name: String get() = siteName ?: domain
-        override val faviconUrl: String get() = Favicons.url(domain)
-        override val brandColorHex: Long get() = BRAND_COLOR_HEX
-
-        companion object {
-            const val KEY = "other"
-            const val BRAND_COLOR_HEX = 0xFF78909CL
-        }
-    }
+) {
+    val faviconUrl: String
+        get() = Favicons.url(domain)
 
     companion object {
-        fun from(domain: String, siteName: String? = null): Site {
-            val cleanDomain = domain.lowercase().removePrefix("www.")
-            return SupportedApp.fromDomain(cleanDomain)?.let { App(it, cleanDomain) }
-                ?: Other(cleanDomain, siteName?.takeIf { it.isNotBlank() })
-        }
+        const val DEFAULT_BRAND_COLOR_HEX = 0xFF78909CL
+
+        /** For a domain with nothing saved about it yet. */
+        fun unknown(domain: String): Site = Site(domain, domain, DEFAULT_BRAND_COLOR_HEX)
+
+        /** "www.youtube.com" and "m.youtube.com" both become "youtube.com". */
+        fun domainOf(host: String): String =
+            host.lowercase()
+                .removePrefix("www.")
+                .removePrefix("m.")
     }
 }

@@ -26,10 +26,11 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
-import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AppInfoProvider
+import com.mohannedabuhassira.bookmarkme.core.common.Site
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AppNavItem
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AppNavigationRow
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.BookmarkCard
+import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.SiteTabs
 
 @Composable
 fun BookmarksScreen(
@@ -38,13 +39,13 @@ fun BookmarksScreen(
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
-    val navItems = remember(state.bookmarks) {
-        AppInfoProvider.getAppNavItems(state.bookmarks)
+    val siteTabs = remember(state.bookmarks, state.sites) {
+        SiteTabs(state.bookmarks, state.sites)
     }
 
-    val filteredBookmarks = remember(state.bookmarks, state.selectedAppKey, state.searchQuery) {
+    val filteredBookmarks = remember(siteTabs, state.selectedAppKey, state.searchQuery) {
         state.bookmarks.filter { bookmark ->
-            val matchesApp = state.selectedAppKey == null || bookmark.site.key == state.selectedAppKey
+            val matchesApp = state.selectedAppKey == null || siteTabs.keyOf(bookmark) == state.selectedAppKey
             val matchesSearch = state.searchQuery.isBlank() ||
                 bookmark.title.contains(state.searchQuery, ignoreCase = true) ||
                 bookmark.domain.contains(state.searchQuery, ignoreCase = true) ||
@@ -55,7 +56,7 @@ fun BookmarksScreen(
 
     BookmarksContent(
         state = state,
-        navItems = navItems,
+        navItems = siteTabs.navItems,
         filteredBookmarks = filteredBookmarks,
         onToggleSearchExpanded = { viewModel.toggleSearchExpanded() },
         onSearchQueryChange = { viewModel.updateSearchQuery(it) },
@@ -263,6 +264,7 @@ fun BookmarksContent(
                                 items(filteredBookmarks, key = { it.id }) { bookmark ->
                                     BookmarkCard(
                                         bookmark = bookmark,
+                                        site = state.sites[bookmark.domain] ?: Site.unknown(bookmark.domain),
                                         onClick = { onOpenUrl(bookmark.url) },
                                         onDelete = { onDeleteBookmark(bookmark.id) }
                                     )
@@ -517,7 +519,7 @@ fun BookmarksGridStatePreview() {
             thumbnailUrl = "https://example.com/thumb.jpg"
         )
     )
-    val mockNavItems = AppInfoProvider.getAppNavItems(mockBookmarks)
+    val mockNavItems = SiteTabs(mockBookmarks, emptyMap()).navItems
 
     MaterialTheme {
         BookmarksContent(

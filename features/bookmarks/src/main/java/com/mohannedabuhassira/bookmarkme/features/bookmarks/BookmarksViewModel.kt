@@ -2,6 +2,7 @@ package com.mohannedabuhassira.bookmarkme.features.bookmarks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mohannedabuhassira.bookmarkme.core.common.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
 import com.mohannedabuhassira.bookmarkme.features.share.ShareIntentHandler
@@ -11,14 +12,18 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class BookmarksUiState(
     val bookmarks: List<BookmarkEntity> = emptyList(),
+    /** Saved sites by domain. */
+    val sites: Map<String, Site> = emptyMap(),
     val selectedAppKey: String? = null,
     val searchQuery: String = "",
     val isSearchExpanded: Boolean = false,
@@ -37,19 +42,33 @@ class BookmarksViewModel @Inject constructor(
 
     init {
         loadBookmarks()
+        loadSites()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun loadBookmarks() {
-        _uiState.flatMapLatest { state ->
-            if (state.searchQuery.isNotBlank()) {
-                repository.searchBookmarks(state.searchQuery)
-            } else {
-                repository.getAllBookmarks()
+        _uiState
+            .map { it.searchQuery }
+            .distinctUntilChanged()
+            .flatMapLatest { searchQuery ->
+                if (searchQuery.isNotBlank()) {
+                    repository.searchBookmarks(searchQuery)
+                } else {
+                    repository.getAllBookmarks()
+                }
             }
-        }.onEach { list ->
-            _uiState.value = _uiState.value.copy(bookmarks = list, isLoading = false)
-        }.launchIn(viewModelScope)
+            .onEach { list ->
+                _uiState.value = _uiState.value.copy(bookmarks = list, isLoading = false)
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun loadSites() {
+        repository.getAllSites()
+            .onEach { sites ->
+                _uiState.value = _uiState.value.copy(sites = sites.associate { it.domain to it.toSite() })
+            }
+            .launchIn(viewModelScope)
     }
 
     fun selectAppFilter(appKey: String?) {
