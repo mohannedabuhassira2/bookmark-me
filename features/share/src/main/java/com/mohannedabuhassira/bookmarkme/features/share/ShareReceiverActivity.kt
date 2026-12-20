@@ -5,29 +5,26 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Saves a link shared from another app, without opening the app. */
 @AndroidEntryPoint
 class ShareReceiverActivity : ComponentActivity() {
     @Inject
-    lateinit var shareIntentHandler: ShareIntentHandler
+    lateinit var bookmarkSaver: BookmarkSaver
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val text = intent.sharedText()
+        if (text == null) {
+            finish()
+            return
+        }
 
-        shareIntentHandler.handleSharedIntent(
-            intent = intent,
-            scope = lifecycleScope
-        ) { result ->
-            when (result) {
-                is ShareResult.Success -> {
-                    Toast.makeText(this, "Saved: ${result.bookmark.domain}", Toast.LENGTH_SHORT).show()
-                }
-                is ShareResult.NoUrlFound -> {
-                    Toast.makeText(this, "No valid link found in shared text", Toast.LENGTH_SHORT).show()
-                }
-                is ShareResult.InvalidIntent -> { /* Nothing to save */ }
-            }
+        lifecycleScope.launch {
+            val result = bookmarkSaver.save(text)
+            Toast.makeText(this@ShareReceiverActivity, result.message, Toast.LENGTH_SHORT).show()
             finish()
         }
     }
