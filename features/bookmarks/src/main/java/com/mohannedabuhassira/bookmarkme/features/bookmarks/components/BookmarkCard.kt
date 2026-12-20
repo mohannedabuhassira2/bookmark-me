@@ -8,6 +8,12 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +62,11 @@ import com.mohannedabuhassira.bookmarkme.features.bookmarks.BookmarkItem
 /** Enough for cards to keep heights of their own, short of one filling the screen. */
 private const val SUBTITLE_MAX_LINES = 20
 
+private val CARD_SHAPE = RoundedCornerShape(16.dp)
+private val FLOATING_ELEVATION = 10.dp
+private val PRESSED_ELEVATION = 3.dp
+private const val PRESSED_SCALE = 0.97f
+
 @Composable
 fun BookmarkCard(
     item: BookmarkItem,
@@ -64,12 +75,30 @@ fun BookmarkCard(
     modifier: Modifier = Modifier
 ) {
     val brandColor = item.site.brandColor
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (isPressed) PRESSED_SCALE else 1f, label = "card scale")
+    val elevation by animateDpAsState(if (isPressed) PRESSED_ELEVATION else FLOATING_ELEVATION, label = "card elevation")
+
+    // Floats on a soft shadow in the site's colour, and sinks a little while pressed.
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .shadow(
+                elevation = elevation,
+                shape = CARD_SHAPE,
+                ambientColor = brandColor.copy(alpha = 0.3f),
+                spotColor = brandColor.copy(alpha = 0.6f)
+            ),
+        shape = CARD_SHAPE,
         colors = CardDefaults.cardColors(containerColor = brandTint(brandColor)),
-        border = BorderStroke(1.dp, brandColor.copy(alpha = 0.25f))
+        border = BorderStroke(1.dp, brandColor.copy(alpha = 0.18f))
     ) {
         item.bookmark.thumbnailUrl
             ?.takeIf { it.isNotBlank() }
