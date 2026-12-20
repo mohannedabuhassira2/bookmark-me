@@ -1,11 +1,10 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks
 
 /** Links to try metadata on, by site: a label and its URL. For testing the add-link sheet. */
-internal val TEST_LINKS: List<Pair<String, List<Pair<String, String>>>> = listOf(
+internal val TEST_LINKS = listOf(
     "YouTube" to listOf(
         "Video" to "https://www.youtube.com/watch?v=hQncT4Hswhw",
         "Short" to "https://www.youtube.com/shorts/UE6J-XG6I4M",
-        "Post" to "https://youtube.com/post/Ugkxkl4GNHc3Ya1bk-iVh1MRD85WGdLmOzeq?si=LEoLG7HaKHzv5KWE"
     ),
     "Facebook" to listOf(
         "Image" to "https://www.facebook.com/permalink.php?story_fbid=pfbid031iWecehza9M42V7fQvAHCprh1wBMXLjh7goB8upJMUrRCQQ6LtaS9YV5K3vohhJ1l&id=61576747526892",
@@ -46,13 +45,29 @@ internal val TEST_LINKS: List<Pair<String, List<Pair<String, String>>>> = listOf
         "Brand Video" to "https://www.tiktok.com/@tiktok/video/7704834703446117662",
         "Profile" to "https://www.tiktok.com/@nasa"
     ),
+    "Bluesky" to listOf(
+        "Text" to "https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26",
+        "Link" to "https://bsky.app/profile/nasa.gov.web.brid.gy/post/3mvoz53a7vky2",
+        "Profile" to "https://bsky.app/profile/bsky.app"
+    ),
+    "Spotify" to listOf(
+        "Track" to "https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8",
+        "Album" to "https://open.spotify.com/album/6eUW0wxWtzkFdaEFsTJto6",
+        "Artist" to "https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02",
+        "Playlist" to "https://open.spotify.com/playlist/5xl6pngUNTpJkMEcgq70an",
+        "Podcast" to "https://open.spotify.com/show/5zBfJ3pLlAKyrlaFtXr074",
+        "Episode" to "https://open.spotify.com/episode/2zvyO9HgEfn2Y6U2x7CwkC"
+    ),
+    "Pinterest" to listOf(
+        "Pin" to "https://www.pinterest.com/pin/pin-en-recipes-to-try--184225440998717193/",
+        "Board" to "https://www.pinterest.com/skinnytaste/most-pinned-recipes/",
+        "Profile" to "https://www.pinterest.com/pinterest/"
+    ),
     "Other" to listOf(
         "GitHub Repo" to "https://github.com/saket/unfurl",
         "Wikipedia" to "https://en.wikipedia.org/wiki/Open_Graph_protocol",
         "News" to "https://www.bbc.com/news",
         "LinkedIn" to "https://www.linkedin.com/company/google",
-        "Bluesky" to "https://bsky.app/profile/bsky.app",
-        "Spotify" to "https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02",
         "Blocked (403)" to "https://stackoverflow.com/questions/11227809",
         "Medium" to "https://medium.com/androiddevelopers",
         "Amazon" to "https://www.amazon.com/dp/B09SWW583J",
