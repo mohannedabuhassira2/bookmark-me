@@ -1,89 +1,76 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohannedabuhassira.bookmarkme.core.common.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
-import com.mohannedabuhassira.bookmarkme.features.share.ShareIntentHandler
-import com.mohannedabuhassira.bookmarkme.features.share.ShareResult
+import com.mohannedabuhassira.bookmarkme.core.storage.SiteEntity
+import com.mohannedabuhassira.bookmarkme.features.share.BookmarkSaver
+import com.mohannedabuhassira.bookmarkme.features.share.SaveResult
+import com.mohannedabuhassira.bookmarkme.features.share.message
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
-
-data class BookmarksUiState(
-    val bookmarks: List<BookmarkEntity> = emptyList(),
-    /** Saved sites by domain. */
-    val sites: Map<String, Site> = emptyMap(),
-    val selectedAppKey: String? = null,
-    val searchQuery: String = "",
-    val isSearchExpanded: Boolean = false,
-    val isLoading: Boolean = true,
-    val isAddDialogOpen: Boolean = false,
-    val isAddingLink: Boolean = false
-)
 
 @HiltViewModel
 class BookmarksViewModel @Inject constructor(
     private val repository: BookmarkRepository,
-    private val shareIntentHandler: ShareIntentHandler
+    private val bookmarkSaver: BookmarkSaver
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(BookmarksUiState())
-    val uiState: StateFlow<BookmarksUiState> = _uiState.asStateFlow()
+    /**
+     * The search field's text. It's Compose state rather than part of [uiState] so the field shows
+     * each keystroke at once: going through [uiState] lags behind fast typing and moves the cursor back.
+     */
+    var searchQuery by mutableStateOf("")
+        private set
 
-    init {
-        loadBookmarks()
-        loadSites()
-    }
+    private val selectedDomain = MutableStateFlow<String?>(null)
+    private val addLink = MutableStateFlow(AddLinkState())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun loadBookmarks() {
-        _uiState
-            .map { it.searchQuery }
-            .distinctUntilChanged()
-            .flatMapLatest { searchQuery ->
-                if (searchQuery.isNotBlank()) {
-                    repository.searchBookmarks(searchQuery)
-                } else {
-                    repository.getAllBookmarks()
-                }
-            }
-            .onEach { list ->
-                _uiState.value = _uiState.value.copy(bookmarks = list, isLoading = false)
-            }
-            .launchIn(viewModelScope)
-    }
+    private val messageChannel = Channel<String>(Channel.BUFFERED)
 
-    private fun loadSites() {
-        repository.getAllSites()
-            .onEach { sites ->
-                _uiState.value = _uiState.value.copy(sites = sites.associate { it.domain to it.toSite() })
-            }
-            .launchIn(viewModelScope)
-    }
+    /** One-off messages for a snackbar, e.g. after saving a link. */
+    val messages: Flow<String> = messageChannel.receiveAsFlow()
 
-    fun selectAppFilter(appKey: String?) {
-        val nextKey = if (_uiState.value.selectedAppKey == appKey) null else appKey
-        _uiState.value = _uiState.value.copy(selectedAppKey = nextKey)
-    }
+    val uiState: StateFlow<BookmarksUiState> = combine(
+        repository.getAllBookmarks(),
+        repository.getAllSites(),
+        snapshotFlow { searchQuery },
+        selectedDomain,
+        addLink,
+        ::buildState
+    )
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BookmarksUiState())
 
-    fun toggleSearchExpanded() {
-        val nextExpanded = !_uiState.value.isSearchExpanded
-        val nextQuery = if (!nextExpanded) "" else _uiState.value.searchQuery
-        _uiState.value = _uiState.value.copy(isSearchExpanded = nextExpanded, searchQuery = nextQuery)
+    /** Selects a site's tab, or all bookmarks for null. Selecting the selected tab again clears it. */
+    fun selectSite(domain: String?) {
+        selectedDomain.update { if (it == domain) null else domain }
     }
 
     fun updateSearchQuery(query: String) {
-        _uiState.value = _uiState.value.copy(searchQuery = query)
+        searchQuery = query
     }
 
     fun deleteBookmark(id: Long) {
@@ -92,31 +79,101 @@ class BookmarksViewModel @Inject constructor(
         }
     }
 
-    fun setAddDialogOpen(open: Boolean) {
-        _uiState.value = _uiState.value.copy(isAddDialogOpen = open)
+    fun setAddLinkOpen(open: Boolean) {
+        addLink.update { AddLinkState(isOpen = open, testLinksProgress = it.testLinksProgress) }
     }
 
-    fun addBookmarkFromText(text: String, onResult: (Boolean, String?) -> Unit) {
-        if (text.isBlank()) return
-        _uiState.value = _uiState.value.copy(isAddingLink = true)
+    /** Saves every test link that isn't saved yet, a few at a time. */
+    fun addAllTestLinks() {
+        if (addLink.value.testLinksProgress != null) {
+            return
+        }
 
-        shareIntentHandler.handleUrlText(
-            text = text,
-            scope = viewModelScope
-        ) { result ->
-            _uiState.value = _uiState.value.copy(isAddingLink = false)
-            when (result) {
-                is ShareResult.Success -> {
-                    _uiState.value = _uiState.value.copy(isAddDialogOpen = false)
-                    onResult(true, "Saved bookmark from ${result.bookmark.domain}")
+        viewModelScope.launch {
+            val savedUrls = repository.getAllBookmarks()
+                .first()
+                .map { it.url }
+                .toSet()
+            val urls = TEST_LINK_URLS.filter { it !in savedUrls }
+            addLink.update { it.copy(testLinksProgress = Progress(0, urls.size)) }
+
+            val semaphore = Semaphore(TEST_LINKS_AT_ONCE)
+            val saved = urls
+                .map { url ->
+                    async {
+                        semaphore.withPermit {
+                            val result = bookmarkSaver.save(url)
+                            addLink.update { state ->
+                                state.copy(testLinksProgress = state.testLinksProgress?.let { it.copy(done = it.done + 1) })
+                            }
+                            result is SaveResult.Saved
+                        }
+                    }
                 }
-                is ShareResult.NoUrlFound -> {
-                    onResult(false, "No valid link found in text")
+                .awaitAll()
+                .count { it }
+
+            addLink.update { it.copy(testLinksProgress = null) }
+            messageChannel.send("Added $saved of ${urls.size} test links")
+        }
+    }
+
+    fun removeAllTestLinks() {
+        viewModelScope.launch {
+            val removed = repository.deleteBookmarks(TEST_LINK_URLS)
+            messageChannel.send(if (removed == 1) "Removed 1 test link" else "Removed $removed test links")
+        }
+    }
+
+    fun addLink(text: String) {
+        if (text.isBlank()) {
+            return
+        }
+
+        viewModelScope.launch {
+            addLink.update { it.copy(isSaving = true, error = null) }
+            when (val result = bookmarkSaver.save(text)) {
+                is SaveResult.Saved -> {
+                    addLink.value = AddLinkState()
+                    messageChannel.send(result.message)
                 }
-                is ShareResult.InvalidIntent -> {
-                    onResult(false, "Invalid link input")
-                }
+                SaveResult.NoLink -> addLink.update { it.copy(isSaving = false, error = result.message) }
             }
         }
+    }
+
+    private fun buildState(
+        bookmarks: List<BookmarkEntity>,
+        sites: List<SiteEntity>,
+        query: String,
+        domain: String?,
+        addLink: AddLinkState
+    ): BookmarksUiState {
+        val sitesByDomain = sites.associate { it.domain to it.toSite() }
+        val tabs = bookmarks
+            .groupingBy { it.domain }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .map { (tabDomain, count) -> SiteTab(sitesByDomain[tabDomain] ?: Site.unknown(tabDomain), count) }
+        val selected = domain?.takeIf { selectedDomain -> tabs.any { it.site.domain == selectedDomain } }
+        val items = bookmarks
+            .filter { selected == null || it.domain == selected }
+            .map { BookmarkItem(it, sitesByDomain[it.domain] ?: Site.unknown(it.domain)) }
+            .filter { it.matches(query) }
+
+        return BookmarksUiState(
+            isLoading = false,
+            totalCount = bookmarks.size,
+            tabs = tabs,
+            selectedDomain = selected,
+            searchQuery = query,
+            bookmarks = items,
+            addLink = addLink
+        )
+    }
+
+    private companion object {
+        const val TEST_LINKS_AT_ONCE = 4
     }
 }

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookmarkDao {
-    @Query("SELECT * FROM bookmarks ORDER BY createdAt DESC")
+    @Query("SELECT * FROM bookmarks ORDER BY createdAt DESC, id DESC")
     fun getAllBookmarks(): Flow<List<BookmarkEntity>>
 
     @Query("SELECT * FROM bookmarks WHERE title LIKE '%' || :query || '%' OR domain LIKE '%' || :query || '%' OR url LIKE '%' || :query || '%' ORDER BY createdAt DESC")
@@ -27,6 +27,9 @@ interface BookmarkDao {
 
     @Query("DELETE FROM bookmarks WHERE id = :id")
     suspend fun deleteBookmarkById(id: Long): Int
+
+    @Query("DELETE FROM bookmarks WHERE url IN (:urls)")
+    suspend fun deleteBookmarksByUrl(urls: List<String>): Int
 
     @Query("SELECT * FROM sites")
     fun getAllSites(): Flow<List<SiteEntity>>

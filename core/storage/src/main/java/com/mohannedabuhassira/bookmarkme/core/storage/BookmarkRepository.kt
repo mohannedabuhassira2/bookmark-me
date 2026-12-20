@@ -34,6 +34,7 @@ class BookmarkRepository(private val dao: BookmarkDao) {
 
     suspend fun addBookmark(bookmark: BookmarkEntity): Long = dao.insertBookmark(bookmark)
     suspend fun deleteBookmark(id: Long) = dao.deleteBookmarkById(id)
+    suspend fun deleteBookmarks(urls: List<String>): Int = dao.deleteBookmarksByUrl(urls)
 
     fun getAllSites(): Flow<List<SiteEntity>> = dao.getAllSites()
     suspend fun getSite(domain: String): SiteEntity? = dao.getSite(domain)
