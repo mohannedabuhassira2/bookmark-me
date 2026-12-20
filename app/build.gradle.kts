@@ -35,6 +35,12 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests {
+            // Robolectric runs the activity with the app's real resources and theme.
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -50,6 +56,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    // The application hands Coil the image loader core:network provides.
     implementation(libs.coil)
+
+    testImplementation(project(":core:ui-testing"))
 }

@@ -1,6 +1,5 @@
 // What tests of screens use, on top of core:testing: Robolectric to run activities on the JVM,
-// Compose's test rules, and Hilt's test application. A module running Hilt tests still adds
-// kspTest(libs.hilt.compiler) itself, as annotation processors don't pass between modules.
+// Compose's test rules, and Hilt's test application.
 plugins {
     alias(libs.plugins.android.library)
 }
