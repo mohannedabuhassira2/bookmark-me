@@ -10,16 +10,14 @@ object UrlUtils {
 
     fun extractUrl(text: String?): String? {
         if (text.isNullOrBlank()) return null
-        return URL_REGEX.find(text)?.value?.trim()
+        return URL_REGEX.find(text)?.value
     }
 
-    fun extractDomain(url: String): String {
-        return try {
-            val uri = URI(url)
-            val host = uri.host ?: return url
-            if (host.startsWith("www.")) host.substring(4) else host
+    /** The host of [url], or [url] itself when it has none. */
+    fun hostOf(url: String): String =
+        try {
+            URI(url).host ?: url
         } catch (_: Exception) {
             url
         }
-    }
 }

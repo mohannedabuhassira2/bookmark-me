@@ -12,8 +12,12 @@ data class Site(
     val name: String,
     val brandColorHex: Long
 ) {
+    /**
+     * From Google's favicon service. It always answers with a PNG, so it renders without checking
+     * the site's own icon links first.
+     */
     val faviconUrl: String
-        get() = Favicons.url(domain)
+        get() = "https://www.google.com/s2/favicons?domain=$domain&sz=128"
 
     companion object {
         const val DEFAULT_BRAND_COLOR_HEX = 0xFF78909CL

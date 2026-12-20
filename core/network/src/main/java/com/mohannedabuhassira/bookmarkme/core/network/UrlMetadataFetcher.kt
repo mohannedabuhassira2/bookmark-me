@@ -20,7 +20,7 @@ class UrlMetadataFetcherImpl @Inject constructor(
 
     override suspend fun fetchMetadata(url: String): UrlMetadata {
         val metadata = linkPreview.scrape(url)
-        val host = metadata.url.toHttpUrlOrNull()?.host ?: UrlUtils.extractDomain(url)
+        val host = metadata.url.toHttpUrlOrNull()?.host ?: UrlUtils.hostOf(url)
 
         return UrlMetadata(
             url = url,

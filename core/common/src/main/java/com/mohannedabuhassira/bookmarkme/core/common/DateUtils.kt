@@ -5,8 +5,7 @@ import java.util.Date
 import java.util.Locale
 
 object DateUtils {
-    fun formatTimestamp(timestamp: Long): String {
-        val now = System.currentTimeMillis()
+    fun formatTimestamp(timestamp: Long, now: Long = System.currentTimeMillis()): String {
         val diff = now - timestamp
 
         val seconds = diff / 1000
