@@ -45,18 +45,18 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:network"))
     implementation(project(":navigation"))
     implementation(project(":features:bookmarks"))
-    implementation(project(":features:share"))
+    runtimeOnly(project(":features:share"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.compose)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.coil)
 
     testImplementation(project(":core:ui-testing"))
 }
