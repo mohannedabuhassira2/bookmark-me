@@ -11,5 +11,9 @@ data class SiteEntity(
     val name: String,
     val brandColorHex: Long
 ) {
-    fun toSite(): Site = Site(domain, name, brandColorHex)
+    /** Names saved before they were checked may not name the site; those show a name made from the domain. */
+    fun toSite(): Site {
+        val siteName = if (Site.namesSite(domain, name)) name else Site.nameFromDomain(domain)
+        return Site(domain, siteName, brandColorHex)
+    }
 }
