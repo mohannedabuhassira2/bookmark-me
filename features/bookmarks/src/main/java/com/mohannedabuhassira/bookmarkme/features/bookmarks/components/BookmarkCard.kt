@@ -1,5 +1,6 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -11,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -26,9 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +52,9 @@ import com.mohannedabuhassira.bookmarkme.core.common.Site
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.BookmarkItem
+
+/** Enough for cards to keep heights of their own, short of one filling the screen. */
+private const val SUBTITLE_MAX_LINES = 20
 
 @Composable
 fun BookmarkCard(
@@ -83,11 +90,9 @@ fun BookmarkCard(
             )
             item.subtitle?.let { subtitle ->
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                ExpandableText(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    overflow = TextOverflow.Ellipsis
+                    collapsedMaxLines = SUBTITLE_MAX_LINES
                 )
             }
         }
@@ -96,6 +101,45 @@ fun BookmarkCard(
             savedAt = item.bookmark.createdAt,
             onDelete = onDelete
         )
+    }
+}
+
+/**
+ * [text] cut off at [collapsedMaxLines], with a "Show more" button when it doesn't fit that slides
+ * the rest open in place.
+ */
+@Composable
+private fun ExpandableText(
+    text: String,
+    collapsedMaxLines: Int
+) {
+    var isExpanded by remember(text) { mutableStateOf(false) }
+    var isCutOff by remember(text) { mutableStateOf(false) }
+
+    Text(
+        text = text,
+        modifier = Modifier.animateContentSize(),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = if (isExpanded) Int.MAX_VALUE else collapsedMaxLines,
+        overflow = TextOverflow.Ellipsis,
+        onTextLayout = { result ->
+            if (!isExpanded) {
+                isCutOff = result.hasVisualOverflow
+            }
+        }
+    )
+
+    if (isCutOff || isExpanded) {
+        TextButton(
+            onClick = { isExpanded = !isExpanded },
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text(
+                text = if (isExpanded) "Show less" else "Show more",
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
     }
 }
 
