@@ -40,7 +40,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 
-/** The app's title, and a search button that opens the search field. The field stays open while it has a query. */
+/**
+ * The app's title, then its actions: a search button that opens the search field, and the add
+ * button. The field stays open while it has a query.
+ */
 @Composable
 fun BookmarksHeader(
     canSearch: Boolean,
@@ -48,6 +51,7 @@ fun BookmarksHeader(
     isSearchOpen: Boolean,
     onSearchOpenChange: (Boolean) -> Unit,
     onSearchQueryChange: (String) -> Unit,
+    onAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isSearchVisible = isSearchOpen || searchQuery.isNotEmpty()
@@ -77,6 +81,12 @@ fun BookmarksHeader(
                         contentDescription = if (isSearchVisible) "Close search" else "Search"
                     )
                 }
+            }
+            IconButton(onClick = onAddClick) {
+                Icon(
+                    painter = painterResource(AppIcons.Add),
+                    contentDescription = "Add link"
+                )
             }
         }
 

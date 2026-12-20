@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -34,13 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.mohannedabuhassira.bookmarkme.core.common.Site
-import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AddLinkSheet
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.BookmarksGrid
@@ -116,18 +112,6 @@ fun BookmarksContent(
 
     Scaffold(
         modifier = modifier,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onAddLinkOpenChange(true) },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(
-                    painter = painterResource(AppIcons.Add),
-                    contentDescription = "Add link"
-                )
-            }
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         HidingHeader(
@@ -143,7 +127,8 @@ fun BookmarksContent(
                         searchQuery = searchQuery,
                         isSearchOpen = isSearchOpen,
                         onSearchOpenChange = { isSearchOpen = it },
-                        onSearchQueryChange = onSearchQueryChange
+                        onSearchQueryChange = onSearchQueryChange,
+                        onAddClick = { onAddLinkOpenChange(true) }
                     )
                     if (state.tabs.isNotEmpty()) {
                         SiteTabsRow(
@@ -210,7 +195,7 @@ private fun Content(
                     start = 16.dp,
                     end = 16.dp,
                     top = topPadding + 4.dp,
-                    bottom = bottomPadding + FAB_CLEARANCE
+                    bottom = bottomPadding + 16.dp
                 ),
                 onOpen = onOpen,
                 onDelete = onDelete,
@@ -227,9 +212,6 @@ private fun openUrl(context: Context, url: String) {
         Toast.makeText(context, "Can't open this link", Toast.LENGTH_SHORT).show()
     }
 }
-
-/** Room below the last cards, so the add button never covers them. */
-private val FAB_CLEARANCE = 88.dp
 
 @Preview(showBackground = true)
 @Composable

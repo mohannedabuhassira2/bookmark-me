@@ -25,7 +25,7 @@ fun NoBookmarks(modifier: Modifier = Modifier) {
     EmptyState(
         icon = AppIcons.Bookmark,
         title = "Wow, so empty!",
-        message = "Share a link from any app, or tap Add link, to save your first bookmark.",
+        message = "Share a link from any app, or tap + at the top, to save your first bookmark.",
         modifier = modifier
     )
 }
