@@ -18,5 +18,5 @@ android {
 }
 
 dependencies {
-    testImplementation(libs.junit)
+    testImplementation(project(":core:testing"))
 }
