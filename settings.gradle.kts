@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // metascraper-lite, published by ../MetascraperLite/scripts/publish-local.sh
+        // link-preview, published by ../link-preview/scripts/publish-local.sh
         mavenLocal {
             content {
                 includeGroup("com.mohannedabuhassira")

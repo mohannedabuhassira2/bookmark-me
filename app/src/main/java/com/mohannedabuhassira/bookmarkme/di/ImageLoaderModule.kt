@@ -6,7 +6,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
-import com.mohannedabuhassira.metascraperlite.MetascraperLiteImageInterceptor
+import com.mohannedabuhassira.linkpreview.LinkPreviewImageInterceptor
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import javax.inject.Singleton
@@ -22,7 +22,7 @@ object ImageLoaderModule {
     ): ImageLoader = ImageLoader.Builder(context)
         .okHttpClient {
             okHttpClient.newBuilder()
-                .addInterceptor(MetascraperLiteImageInterceptor())
+                .addInterceptor(LinkPreviewImageInterceptor())
                 .build()
         }
         .crossfade(true)

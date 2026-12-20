@@ -22,7 +22,7 @@ android {
 dependencies {
     implementation(project(":core:common"))
 
-    implementation(libs.metascraper.lite)
+    implementation(libs.link.preview)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
 

@@ -2,7 +2,7 @@ package com.mohannedabuhassira.bookmarkme.core.network
 
 import com.mohannedabuhassira.bookmarkme.core.common.Site
 import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
-import com.mohannedabuhassira.metascraperlite.MetascraperLite
+import com.mohannedabuhassira.linkpreview.LinkPreview
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import javax.inject.Inject
@@ -16,10 +16,10 @@ interface UrlMetadataFetcher {
 class UrlMetadataFetcherImpl @Inject constructor(
     okHttpClient: OkHttpClient
 ) : UrlMetadataFetcher {
-    private val metascraper = MetascraperLite(okHttpClient)
+    private val linkPreview = LinkPreview(okHttpClient)
 
     override suspend fun fetchMetadata(url: String): UrlMetadata {
-        val metadata = metascraper.scrape(url)
+        val metadata = linkPreview.scrape(url)
         val host = metadata.url.toHttpUrlOrNull()?.host ?: UrlUtils.extractDomain(url)
 
         return UrlMetadata(
