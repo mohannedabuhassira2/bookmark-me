@@ -7,7 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 
-object NavTransitions {
+internal object NavTransitions {
     val defaultEnter: EnterTransition = fadeIn() + slideInHorizontally { it / 4 }
     val defaultExit: ExitTransition = fadeOut() + slideOutHorizontally { -it / 4 }
     val defaultPopEnter: EnterTransition = fadeIn() + slideInHorizontally { -it / 4 }
