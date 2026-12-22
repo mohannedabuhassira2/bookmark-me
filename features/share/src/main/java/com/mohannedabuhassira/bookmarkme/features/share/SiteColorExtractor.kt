@@ -7,7 +7,7 @@ import androidx.palette.graphics.Palette
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
-import com.mohannedabuhassira.bookmarkme.core.common.Site
+import com.mohannedabuhassira.bookmarkme.core.model.Site
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

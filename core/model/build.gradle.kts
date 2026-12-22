@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.mohannedabuhassira.bookmarkme.core.common"
+    namespace = "com.mohannedabuhassira.bookmarkme.core.model"
     compileSdk = 37
     compileSdkMinor = 1
 
@@ -18,5 +18,7 @@ android {
 }
 
 dependencies {
+    api(libs.okhttp)
+
     testImplementation(project(":core:testing"))
 }

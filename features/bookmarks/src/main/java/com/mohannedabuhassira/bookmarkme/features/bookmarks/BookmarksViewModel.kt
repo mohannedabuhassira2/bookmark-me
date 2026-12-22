@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mohannedabuhassira.bookmarkme.core.common.Site
+import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
 import com.mohannedabuhassira.bookmarkme.core.storage.SiteEntity
@@ -155,11 +155,11 @@ class BookmarksViewModel @Inject constructor(
             .eachCount()
             .entries
             .sortedByDescending { it.value }
-            .map { (tabDomain, count) -> SiteTab(sitesByDomain[tabDomain] ?: Site.unknown(tabDomain), count) }
+            .map { (tabDomain, count) -> SiteTab(sitesByDomain.siteOf(tabDomain), count) }
         val selected = domain?.takeIf { selectedDomain -> tabs.any { it.site.domain == selectedDomain } }
         val items = bookmarks
             .filter { selected == null || it.domain == selected }
-            .map { BookmarkItem(it, sitesByDomain[it.domain] ?: Site.unknown(it.domain)) }
+            .map { BookmarkItem(it, sitesByDomain.siteOf(it.domain)) }
             .filter { it.matches(query) }
 
         return BookmarksUiState(
@@ -172,6 +172,9 @@ class BookmarksViewModel @Inject constructor(
             addLink = addLink
         )
     }
+
+    private fun Map<String, Site>.siteOf(domain: String): Site =
+        this[domain] ?: Site(domain, domain, Site.DEFAULT_BRAND_COLOR_HEX)
 
     private companion object {
         const val TEST_LINKS_AT_ONCE = 4

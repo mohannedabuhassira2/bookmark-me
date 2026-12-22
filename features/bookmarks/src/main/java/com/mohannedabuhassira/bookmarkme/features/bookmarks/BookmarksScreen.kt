@@ -36,7 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import com.mohannedabuhassira.bookmarkme.core.common.Site
+import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.AddLinkSheet
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.components.BookmarksGrid

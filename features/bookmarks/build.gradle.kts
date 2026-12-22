@@ -25,7 +25,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:common"))
+    implementation(project(":core:model"))
     implementation(project(":core:storage"))
     implementation(project(":core:designsystem"))
     implementation(project(":features:share"))
@@ -45,4 +45,6 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.palette.ktx)
     implementation(libs.coil.compose)
+
+    testImplementation(project(":core:ui-testing"))
 }

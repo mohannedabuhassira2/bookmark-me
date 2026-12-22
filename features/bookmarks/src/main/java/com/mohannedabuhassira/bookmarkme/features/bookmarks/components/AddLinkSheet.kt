@@ -1,6 +1,5 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks.components
 
-import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -56,8 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.mohannedabuhassira.bookmarkme.core.common.Site
-import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
+import com.mohannedabuhassira.bookmarkme.core.model.Site
+import com.mohannedabuhassira.bookmarkme.features.share.Links
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.AddLinkState
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.Progress
@@ -207,18 +206,20 @@ private fun LinkField(
 /** The favicon and domain of the link in [text], once there is one. */
 @Composable
 private fun SitePreview(text: String) {
-    val domain = remember(text) {
-        UrlUtils.extractUrl(text)
-            ?.let { Uri.parse(it).host }
-            ?.let { Site.domainOf(it) }
+    val site = remember(text) {
+        Links.firstIn(text)?.let(Site::unknown)
+    }
+    var shownSite by remember { mutableStateOf(site) }
+    if (site != null) {
+        shownSite = site
     }
 
     AnimatedVisibility(
-        visible = domain != null,
+        visible = site != null,
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut()
     ) {
-        val site = Site.unknown(domain.orEmpty())
+        val site = shownSite ?: return@AnimatedVisibility
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),

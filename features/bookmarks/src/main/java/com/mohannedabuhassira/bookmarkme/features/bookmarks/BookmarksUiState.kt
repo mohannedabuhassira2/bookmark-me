@@ -1,6 +1,6 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks
 
-import com.mohannedabuhassira.bookmarkme.core.common.Site
+import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 
 data class BookmarksUiState(

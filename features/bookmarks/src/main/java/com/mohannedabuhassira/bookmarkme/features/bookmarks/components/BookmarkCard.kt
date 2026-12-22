@@ -53,8 +53,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.mohannedabuhassira.bookmarkme.core.common.DateUtils
-import com.mohannedabuhassira.bookmarkme.core.common.Site
+import com.mohannedabuhassira.bookmarkme.core.model.Site
+import com.mohannedabuhassira.bookmarkme.features.bookmarks.util.savedAgo
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.BookmarkItem
@@ -240,7 +240,7 @@ private fun Footer(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Saved ${DateUtils.formatTimestamp(savedAt)}",
+            text = "Saved ${savedAgo(savedAt, System.currentTimeMillis())}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
         )

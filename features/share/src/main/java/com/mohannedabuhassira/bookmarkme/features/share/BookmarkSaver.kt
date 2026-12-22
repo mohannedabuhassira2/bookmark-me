@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.bookmarkme.features.share
 
-import com.mohannedabuhassira.bookmarkme.core.common.Site
-import com.mohannedabuhassira.bookmarkme.core.common.UrlUtils
+import com.mohannedabuhassira.bookmarkme.core.model.Site
+import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadataFetcher
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
@@ -31,13 +31,13 @@ class BookmarkSaver @Inject constructor(
     private val siteColorExtractor: SiteColorExtractor
 ) {
     suspend fun save(text: String): SaveResult = withContext(Dispatchers.IO) {
-        val url = UrlUtils.extractUrl(text) ?: return@withContext SaveResult.NoLink
+        val link = Links.firstIn(text) ?: return@withContext SaveResult.NoLink
 
-        val metadata = fetcher.fetchMetadata(url)
-        val site = saveSite(metadata.domain, metadata.siteName)
+        val metadata = fetcher.fetchMetadata(link)
+        val site = saveSite(metadata)
         val bookmark = BookmarkEntity(
-            url = url,
-            title = metadata.title ?: url,
+            url = metadata.url,
+            title = metadata.title ?: metadata.url,
             domain = metadata.domain,
             thumbnailUrl = metadata.previewImageUrl,
             description = metadata.description
@@ -48,24 +48,22 @@ class BookmarkSaver @Inject constructor(
 
     /**
      * Saves the site the first time one of its links is saved, with its brand color. Later saves
-     * only replace a name made from the domain, or one that doesn't name the site.
+     * rename it when the page gives the site's name.
      */
-    private suspend fun saveSite(domain: String, publisher: String?): SiteEntity {
-        val name = Site.nameOf(domain, publisher)
-        val saved = repository.getSite(domain)
+    private suspend fun saveSite(metadata: UrlMetadata): SiteEntity {
+        val saved = repository.getSite(metadata.domain)
+        val name = metadata.siteName ?: saved?.name ?: metadata.siteNameFromDomain
         if (saved != null) {
-            val isNameReplaceable = saved.name == domain ||
-                saved.name == Site.nameFromDomain(domain) ||
-                !Site.namesSite(domain, saved.name)
-            if (isNameReplaceable && saved.name != name) {
-                val renamed = saved.copy(name = name)
-                repository.saveSite(renamed)
-                return renamed
+            if (saved.name == name) {
+                return saved
             }
-            return saved
+
+            val renamed = saved.copy(name = name)
+            repository.saveSite(renamed)
+            return renamed
         }
 
-        val site = Site(domain, name, Site.DEFAULT_BRAND_COLOR_HEX)
+        val site = Site(metadata.domain, name, Site.DEFAULT_BRAND_COLOR_HEX)
         val entity = SiteEntity(site.domain, site.name, siteColorExtractor.brandColorHex(site))
         repository.saveSite(entity)
         return entity

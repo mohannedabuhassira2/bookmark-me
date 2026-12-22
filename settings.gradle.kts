@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 rootProject.name = "Bookmark Me"
 include(":app")
 include(":navigation")
-include(":core:common")
+include(":core:model")
 include(":core:storage")
 include(":core:designsystem")
 include(":core:network")

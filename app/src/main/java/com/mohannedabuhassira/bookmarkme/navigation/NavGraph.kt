@@ -6,7 +6,7 @@ import androidx.navigation.compose.NavHost
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.navigation.bookmarksScreen
 
 @Composable
-fun BookmarkMeNavGraph(
+internal fun BookmarkMeNavGraph(
     navController: NavHostController
 ) {
     NavHost(
