@@ -3,21 +3,25 @@ package com.mohannedabuhassira.bookmarkme.features.bookmarks
 /** Links to try metadata on, by site: a label and its URL. For testing the add-link sheet. */
 internal val TEST_LINKS = listOf(
     "YouTube" to listOf(
-        "Video" to "https://www.youtube.com/watch?v=hQncT4Hswhw",
-        "Short" to "https://www.youtube.com/shorts/UE6J-XG6I4M",
+        "Video" to "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "Short Link" to "https://youtu.be/kJQP7kiw5Fk",
+        "Short" to "https://youtube.com/shorts/aa8pstmy-cE?si=lNFUckHDPyMVM2Jq",
+        "Playlist" to "https://www.youtube.com/playlist?list=PLlXXE_duxW6iazS44ARr08cfFTlwBgXDY",
+        "Channel" to "https://www.youtube.com/@NASA"
     ),
     "Facebook" to listOf(
-        "Image" to "https://www.facebook.com/permalink.php?story_fbid=pfbid031iWecehza9M42V7fQvAHCprh1wBMXLjh7goB8upJMUrRCQQ6LtaS9YV5K3vohhJ1l&id=61576747526892",
-        "Text" to "https://www.facebook.com/haithem.ezzat/posts/pfbid02xwePk7yy5mUNLGsFMs6JtLpLhF8ysyMVNJ3baCgx7yVHQmimeFMqKPwNy15npDS8l",
-        "Video" to "https://fb.watch/LvIFdZeWjk/",
-        "Multi Image" to "https://www.facebook.com/NASA/posts/pfbid02TG4Fn2heRmMP3WFu7Yg6JZVAXNbiRuMrfzL3E6LZ6YrWo7j8ncWHKw56oiSWFQbml",
-        "Reel" to "https://www.facebook.com/share/v/19kFLW4jQL/"
+        "Post" to "https://www.facebook.com/permalink.php?story_fbid=pfbid0nvHBJ8WvkBkdiJVAPNUMFciQ9eNxETqH1ma4oNZ46i4eV6MPA8WAUfwDWAEnYDMBl&id=485126555574082",
+        "Photo" to "https://www.facebook.com/photo/?fbid=177718774156870&set=a.177718754156872",
+        "Video" to "https://www.facebook.com/watch/?v=1244126239106719",
+        "Reel" to "https://www.facebook.com/reel/789201800256931",
+        "Share Link" to "https://www.facebook.com/share/p/18WdGREeG9/"
     ),
     "Instagram" to listOf(
-        "Image" to "https://www.instagram.com/p/Dgs331wIy15/",
-        "Multi Image" to "https://www.instagram.com/p/Dg3cixIjprl/",
-        "Video Post" to "https://www.instagram.com/reel/DgfnGKDOMP_/",
-        "Reel" to "https://www.instagram.com/reel/DdyhbfkMfjT/"
+        "Photo" to "https://www.instagram.com/p/DA0FKpwiJDB",
+        "Photo 2" to "https://www.instagram.com/p/DAu7PyGs2ka/",
+        "Reel" to "https://www.instagram.com/reel/ChmI6bpjHiK/",
+        "Reel (Post Link)" to "https://www.instagram.com/p/CzCXWyWqw6H/",
+        "Share Link" to "https://www.instagram.com/p/DBRDLjmx7kV/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA=="
     ),
     "Reddit" to listOf(
         "Text" to "https://www.reddit.com/r/germany/s/ccUG8NtWPW",
