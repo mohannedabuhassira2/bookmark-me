@@ -13,7 +13,7 @@ interface UrlMetadataFetcher {
 }
 
 @Singleton
-class UrlMetadataFetcherImpl @Inject constructor(
+internal class UrlMetadataFetcherImpl @Inject constructor(
     okHttpClient: OkHttpClient
 ) : UrlMetadataFetcher {
     private val linkPreview = LinkPreview(okHttpClient)
@@ -28,8 +28,7 @@ class UrlMetadataFetcherImpl @Inject constructor(
             siteName = metadata.publisher,
             siteNameFromDomain = siteNameOf(pageUrl) ?: pageUrl.host,
             title = metadata.title,
-            // e.g. a TikTok video without a caption.
-            description = metadata.description ?: metadata.author?.let { "By $it" },
+            description = metadata.description,
             previewImageUrl = metadata.image
         )
     }

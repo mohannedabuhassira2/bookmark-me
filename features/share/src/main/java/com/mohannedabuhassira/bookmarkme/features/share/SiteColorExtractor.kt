@@ -15,8 +15,8 @@ import javax.inject.Inject
 
 /**
  * Picks a site's brand color from its favicon. Runs once per site, when its first bookmark is
- * saved. The favicon is loaded through the app's Coil [coil.ImageLoader], so cards later show
- * it from the same cache.
+ * saved. The favicon is loaded through Coil's shared [coil.ImageLoader], so cards later show it
+ * from the same cache.
  */
 class SiteColorExtractor @Inject constructor(
     @ApplicationContext private val context: Context

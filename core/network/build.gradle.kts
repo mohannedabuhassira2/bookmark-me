@@ -24,7 +24,6 @@ dependencies {
 
     implementation(libs.link.preview)
     implementation(libs.okhttp)
-    api(libs.coil)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.hilt.android)

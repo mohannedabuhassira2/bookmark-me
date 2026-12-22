@@ -45,7 +45,6 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
-    implementation(project(":core:network"))
     implementation(project(":navigation"))
     implementation(project(":features:bookmarks"))
     runtimeOnly(project(":features:share"))

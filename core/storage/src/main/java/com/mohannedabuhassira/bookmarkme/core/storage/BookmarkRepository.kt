@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
-@Database(entities = [BookmarkEntity::class, SiteEntity::class], version = 10, exportSchema = false)
+@Database(entities = [BookmarkEntity::class, SiteEntity::class], version = 12, exportSchema = false)
 abstract class BookmarkDatabase : RoomDatabase() {
     abstract fun bookmarkDao(): BookmarkDao
 

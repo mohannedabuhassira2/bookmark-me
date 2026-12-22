@@ -13,8 +13,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class NetworkModule {
-
+internal abstract class NetworkModule {
     @Binds
     @Singleton
     abstract fun bindUrlMetadataFetcher(impl: UrlMetadataFetcherImpl): UrlMetadataFetcher

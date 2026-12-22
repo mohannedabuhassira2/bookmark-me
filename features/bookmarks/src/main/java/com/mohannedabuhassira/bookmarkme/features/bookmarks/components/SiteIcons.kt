@@ -6,12 +6,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.mohannedabuhassira.bookmarkme.core.model.Site
 
 /** A site's favicon in a circle, for its tab. */
@@ -21,7 +24,7 @@ fun SiteIcon(
     modifier: Modifier = Modifier
 ) {
     AsyncImage(
-        model = site.faviconUrl,
+        model = rememberFaviconRequest(site),
         contentDescription = null,
         modifier = modifier.clip(CircleShape),
         contentScale = ContentScale.Crop
@@ -44,7 +47,7 @@ fun SiteFavicon(
         border = BorderStroke(1.dp, site.brandColor.copy(alpha = 0.3f))
     ) {
         AsyncImage(
-            model = site.faviconUrl,
+            model = rememberFaviconRequest(site),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier.padding(3.dp)
@@ -52,3 +55,13 @@ fun SiteFavicon(
     }
 }
 
+@Composable
+private fun rememberFaviconRequest(site: Site): ImageRequest {
+    val context = LocalContext.current
+    return remember(site.faviconUrl) {
+        ImageRequest.Builder(context)
+            .data(site.faviconUrl)
+            .crossfade(true)
+            .build()
+    }
+}
