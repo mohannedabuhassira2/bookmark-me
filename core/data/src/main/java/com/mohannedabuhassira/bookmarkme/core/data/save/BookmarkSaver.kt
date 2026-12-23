@@ -1,40 +1,27 @@
-package com.mohannedabuhassira.bookmarkme.features.share
+package com.mohannedabuhassira.bookmarkme.core.data.save
 
+import com.mohannedabuhassira.bookmarkme.core.data.Links
+import com.mohannedabuhassira.bookmarkme.core.data.retry.PreviewRetries
 import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadataFetcher
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.SiteEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
-import com.mohannedabuhassira.bookmarkme.features.share.retry.PreviewRetries
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
-sealed interface SaveResult {
-    data class Saved(val bookmark: BookmarkEntity, val siteName: String) : SaveResult
-    data object NoLink : SaveResult
-}
-
-/** What to tell the user after a save. */
-val SaveResult.message: String
-    get() = when (this) {
-        is SaveResult.Saved -> "Saved a link from $siteName"
-        SaveResult.NoLink -> "No link found to save"
-    }
-
 /** Saves the first link in some text as a bookmark, with its page's metadata. */
 @Singleton
-class BookmarkSaver @Inject constructor(
+class BookmarkSaver @Inject internal constructor(
     private val fetcher: UrlMetadataFetcher,
     private val repository: BookmarkRepository,
     private val siteColorExtractor: SiteColorExtractor,
     private val previewRetries: PreviewRetries
 ) {
-    suspend fun save(text: String): SaveResult = withContext(Dispatchers.IO) {
-        val link = Links.firstIn(text) ?: return@withContext SaveResult.NoLink
+    suspend fun save(text: String): SaveResult {
+        val link = Links.firstIn(text) ?: return SaveResult.NoLink
 
         val metadata = fetcher.fetchMetadata(link)
         val site = saveSite(metadata)
@@ -43,15 +30,14 @@ class BookmarkSaver @Inject constructor(
         if (bookmark.needsPreview) {
             previewRetries.schedule()
         }
-        SaveResult.Saved(bookmark.copy(id = id), site.name)
+        return SaveResult.Saved(bookmark.copy(id = id), site.name)
     }
 
     /** Fetches the previews that couldn't be fetched when saved. True when none is missing any more. */
-    suspend fun retryMissingPreviews(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun retryMissingPreviews(): Boolean =
         repository.getBookmarksNeedingPreview()
             .map { saved -> retryPreview(saved) }
             .all { it }
-    }
 
     private suspend fun retryPreview(saved: BookmarkEntity): Boolean {
         val link = saved.url.toHttpUrlOrNull() ?: return true

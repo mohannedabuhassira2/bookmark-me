@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.features.share
+package com.mohannedabuhassira.bookmarkme.core.data
 
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals

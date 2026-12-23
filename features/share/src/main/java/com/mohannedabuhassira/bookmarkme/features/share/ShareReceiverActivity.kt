@@ -1,9 +1,12 @@
 package com.mohannedabuhassira.bookmarkme.features.share
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
+import com.mohannedabuhassira.bookmarkme.core.data.save.message
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,5 +30,13 @@ class ShareReceiverActivity : ComponentActivity() {
             Toast.makeText(this@ShareReceiverActivity, result.message, Toast.LENGTH_SHORT).show()
             finish()
         }
+    }
+
+    private fun Intent.sharedText(): String? {
+        if (action != Intent.ACTION_SEND || type != "text/plain") {
+            return null
+        }
+
+        return getStringExtra(Intent.EXTRA_TEXT)
     }
 }

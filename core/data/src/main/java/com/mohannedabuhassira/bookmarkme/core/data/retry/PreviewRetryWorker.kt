@@ -1,11 +1,11 @@
-package com.mohannedabuhassira.bookmarkme.features.share.retry
+package com.mohannedabuhassira.bookmarkme.core.data.retry
 
 import android.content.Context
-import com.mohannedabuhassira.bookmarkme.features.share.BookmarkSaver
 import androidx.work.CoroutineWorker
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
 import javax.inject.Inject
 import javax.inject.Provider
 

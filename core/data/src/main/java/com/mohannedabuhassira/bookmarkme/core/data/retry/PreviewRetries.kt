@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.features.share.retry
+package com.mohannedabuhassira.bookmarkme.core.data.retry
 
 import android.content.Context
 import androidx.work.BackoffPolicy
@@ -16,7 +16,7 @@ import javax.inject.Inject
  * device is online, then with a growing wait in between. A new schedule starts the retries over,
  * so bookmarks saved while they run are retried too.
  */
-class PreviewRetries @Inject constructor(
+internal class PreviewRetries @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     fun schedule() {

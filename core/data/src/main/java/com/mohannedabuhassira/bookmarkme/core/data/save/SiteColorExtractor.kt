@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.features.share
+package com.mohannedabuhassira.bookmarkme.core.data.save
 
 import android.content.Context
 import androidx.core.graphics.ColorUtils
@@ -18,7 +18,7 @@ import javax.inject.Inject
  * saved. The favicon is loaded through Coil's shared [coil.ImageLoader], so cards later show it
  * from the same cache.
  */
-class SiteColorExtractor @Inject constructor(
+internal class SiteColorExtractor @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     suspend fun brandColorHex(site: Site): Long {

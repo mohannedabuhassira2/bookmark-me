@@ -55,8 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.mohannedabuhassira.bookmarkme.core.data.Links
 import com.mohannedabuhassira.bookmarkme.core.model.Site
-import com.mohannedabuhassira.bookmarkme.features.share.Links
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.AddLinkState
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.Progress

@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.features.share
+package com.mohannedabuhassira.bookmarkme.core.data
 
 import android.util.Patterns
 import okhttp3.HttpUrl

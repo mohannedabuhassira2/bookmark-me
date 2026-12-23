@@ -23,7 +23,7 @@ dependencies {
     implementation(project(":core:model"))
 
     implementation(libs.link.preview)
-    implementation(libs.okhttp)
+    api(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.hilt.android)

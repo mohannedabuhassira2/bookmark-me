@@ -6,13 +6,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
+import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
+import com.mohannedabuhassira.bookmarkme.core.data.save.message
 import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.SiteEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
-import com.mohannedabuhassira.bookmarkme.features.share.BookmarkSaver
-import com.mohannedabuhassira.bookmarkme.features.share.SaveResult
-import com.mohannedabuhassira.bookmarkme.features.share.message
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

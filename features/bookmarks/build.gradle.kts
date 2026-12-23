@@ -28,7 +28,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:storage"))
     implementation(project(":core:designsystem"))
-    implementation(project(":features:share"))
+    implementation(project(":core:data"))
     implementation(project(":navigation"))
 
     implementation(platform(libs.androidx.compose.bom))
