@@ -6,8 +6,10 @@ import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadataFetcher
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
 import com.mohannedabuhassira.bookmarkme.core.storage.SiteEntity
+import com.mohannedabuhassira.bookmarkme.features.share.retry.PreviewRetries
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,23 +30,51 @@ val SaveResult.message: String
 class BookmarkSaver @Inject constructor(
     private val fetcher: UrlMetadataFetcher,
     private val repository: BookmarkRepository,
-    private val siteColorExtractor: SiteColorExtractor
+    private val siteColorExtractor: SiteColorExtractor,
+    private val previewRetries: PreviewRetries
 ) {
     suspend fun save(text: String): SaveResult = withContext(Dispatchers.IO) {
         val link = Links.firstIn(text) ?: return@withContext SaveResult.NoLink
 
         val metadata = fetcher.fetchMetadata(link)
         val site = saveSite(metadata)
-        val bookmark = BookmarkEntity(
-            url = metadata.url,
-            title = metadata.title ?: metadata.url,
-            domain = metadata.domain,
-            thumbnailUrl = metadata.previewImageUrl,
-            description = metadata.description
-        )
+        val bookmark = bookmarkOf(metadata)
         val id = repository.addBookmark(bookmark)
+        if (bookmark.needsPreview) {
+            previewRetries.schedule()
+        }
         SaveResult.Saved(bookmark.copy(id = id), site.name)
     }
+
+    /** Fetches the previews that couldn't be fetched when saved. True when none is missing any more. */
+    suspend fun retryMissingPreviews(): Boolean = withContext(Dispatchers.IO) {
+        repository.getBookmarksNeedingPreview()
+            .map { saved -> retryPreview(saved) }
+            .all { it }
+    }
+
+    private suspend fun retryPreview(saved: BookmarkEntity): Boolean {
+        val link = saved.url.toHttpUrlOrNull() ?: return true
+        val metadata = fetcher.fetchMetadata(link)
+        val bookmark = bookmarkOf(metadata)
+        if (bookmark.needsPreview) {
+            return false
+        }
+
+        saveSite(metadata)
+        repository.updateBookmark(bookmark.copy(id = saved.id, createdAt = saved.createdAt))
+        return true
+    }
+
+    /** A page without a title wasn't fetched, as every page the fetcher gets has one. */
+    private fun bookmarkOf(metadata: UrlMetadata) = BookmarkEntity(
+        url = metadata.url,
+        title = metadata.title ?: metadata.url,
+        domain = metadata.domain,
+        thumbnailUrl = metadata.previewImageUrl,
+        description = metadata.description,
+        needsPreview = metadata.title == null
+    )
 
     /**
      * Saves the site the first time one of its links is saved, with its brand color. Later saves

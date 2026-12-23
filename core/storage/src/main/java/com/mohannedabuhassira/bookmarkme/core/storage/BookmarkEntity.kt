@@ -1,5 +1,6 @@
 package com.mohannedabuhassira.bookmarkme.core.storage
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -13,5 +14,8 @@ data class BookmarkEntity(
     val domain: String,
     val thumbnailUrl: String? = null,
     val description: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** The page couldn't be fetched when it was saved, so its preview is fetched again later. */
+    @ColumnInfo(defaultValue = "0")
+    val needsPreview: Boolean = false
 )

@@ -16,6 +16,9 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmarks WHERE title LIKE '%' || :query || '%' OR domain LIKE '%' || :query || '%' OR url LIKE '%' || :query || '%' ORDER BY createdAt DESC")
     fun searchBookmarks(query: String): Flow<List<BookmarkEntity>>
 
+    @Query("SELECT * FROM bookmarks WHERE needsPreview = 1")
+    suspend fun getBookmarksNeedingPreview(): List<BookmarkEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBookmark(bookmark: BookmarkEntity): Long
 
