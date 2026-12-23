@@ -2,9 +2,9 @@ package com.mohannedabuhassira.bookmarkme.features.share
 
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadata
 import com.mohannedabuhassira.bookmarkme.core.network.UrlMetadataFetcher
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
-import com.mohannedabuhassira.bookmarkme.core.storage.SiteEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.entity.SiteEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
 import com.mohannedabuhassira.bookmarkme.features.share.retry.PreviewRetries
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery

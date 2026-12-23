@@ -1,9 +1,9 @@
 package com.mohannedabuhassira.bookmarkme.core.storage.di
 
 import android.content.Context
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkDao
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkDatabase
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
+import androidx.room.Room
+import com.mohannedabuhassira.bookmarkme.core.storage.dao.BookmarkDao
+import com.mohannedabuhassira.bookmarkme.core.storage.database.BookmarkDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,28 +13,14 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object StorageModule {
+internal object StorageModule {
     @Provides
     @Singleton
-    fun provideBookmarkDatabase(
-        @ApplicationContext context: Context
-    ): BookmarkDatabase {
-        return BookmarkDatabase.getDatabase(context)
-    }
+    fun provideBookmarkDatabase(@ApplicationContext context: Context): BookmarkDatabase =
+        Room.databaseBuilder(context, BookmarkDatabase::class.java, BookmarkDatabase.NAME)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
 
     @Provides
-    @Singleton
-    fun provideBookmarkDao(
-        database: BookmarkDatabase
-    ): BookmarkDao {
-        return database.bookmarkDao()
-    }
-
-    @Provides
-    @Singleton
-    fun provideBookmarkRepository(
-        dao: BookmarkDao
-    ): BookmarkRepository {
-        return BookmarkRepository(dao)
-    }
+    fun provideBookmarkDao(database: BookmarkDatabase): BookmarkDao = database.bookmarkDao()
 }

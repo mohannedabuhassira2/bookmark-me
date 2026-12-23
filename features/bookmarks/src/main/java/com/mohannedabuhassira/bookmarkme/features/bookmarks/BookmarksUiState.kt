@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks
 
 import com.mohannedabuhassira.bookmarkme.core.model.Site
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 
 data class BookmarksUiState(
     val isLoading: Boolean = true,

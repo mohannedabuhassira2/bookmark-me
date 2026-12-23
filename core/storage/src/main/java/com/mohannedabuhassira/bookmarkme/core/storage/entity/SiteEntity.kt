@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.core.storage
+package com.mohannedabuhassira.bookmarkme.core.storage.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

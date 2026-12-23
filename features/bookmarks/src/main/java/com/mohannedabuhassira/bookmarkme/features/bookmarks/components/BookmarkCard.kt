@@ -56,7 +56,7 @@ import coil.request.ImageRequest
 import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.util.savedAgo
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.BookmarkItem
 
 /** Enough for cards to keep heights of their own, short of one filling the screen. */

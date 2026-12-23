@@ -7,9 +7,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohannedabuhassira.bookmarkme.core.model.Site
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkEntity
-import com.mohannedabuhassira.bookmarkme.core.storage.BookmarkRepository
-import com.mohannedabuhassira.bookmarkme.core.storage.SiteEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.entity.SiteEntity
+import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
 import com.mohannedabuhassira.bookmarkme.features.share.BookmarkSaver
 import com.mohannedabuhassira.bookmarkme.features.share.SaveResult
 import com.mohannedabuhassira.bookmarkme.features.share.message
