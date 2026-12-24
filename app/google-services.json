@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "730836351067",
+    "project_id": "bookmark-me-fc39a",
+    "storage_bucket": "bookmark-me-fc39a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:730836351067:android:5a451b4c8e589c101d277e",
+        "android_client_info": {
+          "package_name": "com.mohannedabuhassira.bookmarkme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAiEBmikmWAZKjCiSCVpbAobirTk2NDwlg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

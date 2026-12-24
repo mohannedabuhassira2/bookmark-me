@@ -3,6 +3,8 @@ package com.mohannedabuhassira.bookmarkme
 import android.app.Application
 import androidx.work.Configuration
 import androidx.work.WorkerFactory
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.mohannedabuhassira.bookmarkme.logging.CrashlyticsTree
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import javax.inject.Inject
@@ -14,9 +16,7 @@ class BookmarkMeApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        if (BuildConfig.DEBUG) {
-            Timber.plant(Timber.DebugTree())
-        }
+        Timber.plant(if (BuildConfig.DEBUG) Timber.DebugTree() else CrashlyticsTree(FirebaseCrashlytics.getInstance()))
     }
 
     override val workManagerConfiguration: Configuration
