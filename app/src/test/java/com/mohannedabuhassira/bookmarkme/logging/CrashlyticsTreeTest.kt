@@ -4,8 +4,10 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.mockk.MockKAnnotations
 import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.verify
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import timber.log.Timber
 
 class CrashlyticsTreeTest {
     @RelaxedMockK
@@ -17,6 +19,11 @@ class CrashlyticsTreeTest {
     fun setUp() {
         MockKAnnotations.init(this)
         sut = CrashlyticsTree(crashlytics)
+    }
+
+    @After
+    fun tearDown() {
+        Timber.uprootAll()
     }
 
     @Test
@@ -62,6 +69,18 @@ class CrashlyticsTreeTest {
 
         // then
         verify { crashlytics.log("E: java.lang.IllegalStateException: Broken") }
+    }
+
+    @Test
+    fun `a tagged warning keeps its tag`() {
+        // given
+        Timber.plant(sut)
+
+        // when
+        Timber.tag("BookmarkSaver").w("Couldn't read a page from %s", "youtube.com")
+
+        // then
+        verify { crashlytics.log("W/BookmarkSaver: Couldn't read a page from youtube.com") }
     }
 
     @Test

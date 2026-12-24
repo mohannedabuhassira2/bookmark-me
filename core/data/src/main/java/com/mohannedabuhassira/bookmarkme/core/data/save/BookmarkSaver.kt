@@ -34,7 +34,7 @@ class BookmarkSaver @Inject internal constructor(
         val id = repository.addBookmark(bookmark)
         Timber.d("Saved %s from %s", link, site.name)
         if (bookmark.needsPreview) {
-            Timber.w("Couldn't read a page from %s, retrying its preview later", metadata.domain)
+            Timber.tag("BookmarkSaver").w("Couldn't read a page from %s, retrying its preview later", metadata.domain)
             previewRetries.schedule()
         }
         return SaveResult.Saved(bookmark.copy(id = id), site.name)

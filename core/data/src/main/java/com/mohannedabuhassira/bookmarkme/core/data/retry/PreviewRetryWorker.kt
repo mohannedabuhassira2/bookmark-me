@@ -22,7 +22,7 @@ internal class PreviewRetryWorker(
             bookmarkSaver.retryMissingPreviews() -> Result.success()
             runAttemptCount + 1 < MAX_ATTEMPTS -> Result.retry()
             else -> {
-                Timber.w("Gave up on missing previews after %d attempts", MAX_ATTEMPTS)
+                Timber.tag("PreviewRetryWorker").w("Gave up on missing previews after %d attempts", MAX_ATTEMPTS)
                 Result.failure()
             }
         }
