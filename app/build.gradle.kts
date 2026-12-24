@@ -46,8 +46,8 @@ android {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":navigation"))
-    implementation(project(":features:bookmarks"))
-    runtimeOnly(project(":features:share"))
+    implementation(project(":features:bookmark"))
+    implementation(project(":features:add"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

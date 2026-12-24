@@ -3,7 +3,8 @@ package com.mohannedabuhassira.bookmarkme.navigation
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import com.mohannedabuhassira.bookmarkme.features.bookmarks.navigation.bookmarksScreen
+import com.mohannedabuhassira.bookmarkme.features.add.navigation.addScreen
+import com.mohannedabuhassira.bookmarkme.features.bookmark.navigation.bookmarksScreen
 
 @Composable
 internal fun BookmarkMeNavGraph(
@@ -17,6 +18,7 @@ internal fun BookmarkMeNavGraph(
         popEnterTransition = { NavTransitions.defaultPopEnter },
         popExitTransition = { NavTransitions.defaultPopExit }
     ) {
-        bookmarksScreen()
+        bookmarksScreen(onAdd = { navController.navigate(Destinations.Add(it)) })
+        addScreen(onClose = { navController.popBackStack<Destinations.Add>(inclusive = true) })
     }
 }

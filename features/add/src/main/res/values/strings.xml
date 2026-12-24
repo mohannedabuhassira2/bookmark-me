@@ -1,0 +1,15 @@
+<resources>
+    <string name="add_bookmark">Add bookmark</string>
+    <string name="close">Close</string>
+    <string name="paste">Paste</string>
+    <string name="clear">Clear</string>
+    <string name="save">Save</string>
+    <string name="saving">Saving…</string>
+
+    <string name="empty_title">Paste a link to see its post</string>
+    <string name="empty_message">Any text with a link in it works too.</string>
+    <string name="no_link_title">No link here yet</string>
+    <string name="no_link_message">Add a link that starts with http:// or https://.</string>
+    <string name="reading_page">Reading the page…</string>
+    <string name="not_loaded">Couldn\'t read this page. Save it anyway, and its preview loads later.</string>
+</resources>

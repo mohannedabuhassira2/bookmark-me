@@ -40,14 +40,18 @@ class MainActivityTest {
     }
 
     @Test
-    fun `the add button opens the add-link sheet`() {
+    fun `the add button opens the new bookmark screen, and closing it goes back`() {
         // given
-        val addButton = composeRule.onNodeWithContentDescription("Add link")
+        composeRule.waitUntilExactlyOneExists(hasText("Wow, so empty!"))
 
         // when
-        addButton.performClick()
+        composeRule.onNodeWithContentDescription("Add link").performClick()
 
         // then
-        composeRule.onNodeWithText("Paste a link, or any text with one in it.").assertIsDisplayed()
+        composeRule.waitUntilExactlyOneExists(hasText("Paste a link to see its post"))
+        composeRule.onNodeWithText("Add bookmark").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close").performClick()
+        composeRule.waitUntilDoesNotExist(hasText("Add bookmark"))
+        composeRule.onNodeWithText("Wow, so empty!").assertIsDisplayed()
     }
 }
