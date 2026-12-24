@@ -35,7 +35,6 @@ data class Site(
     companion object {
         const val DEFAULT_BRAND_COLOR_HEX = 0xFF78909CL
 
-        /** The site of [url] before anything is saved about it, named after its domain. */
         fun unknown(url: HttpUrl): Site {
             val domain = domainOf(url)
             return Site(domain, domain, DEFAULT_BRAND_COLOR_HEX)

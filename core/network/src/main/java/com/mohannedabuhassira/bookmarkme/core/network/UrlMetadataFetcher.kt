@@ -37,7 +37,6 @@ internal class UrlMetadataFetcherImpl @Inject constructor(
         )
     }
 
-    /** "Wikipedia" for en.wikipedia.org, "Bbc" for bbc.co.uk: the name its domain is registered under. */
     private fun siteNameOf(url: HttpUrl): String? =
         url.topPrivateDomain()
             ?.substringBefore('.')

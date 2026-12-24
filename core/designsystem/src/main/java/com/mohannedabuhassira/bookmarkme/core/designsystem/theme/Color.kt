@@ -2,7 +2,6 @@ package com.mohannedabuhassira.bookmarkme.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Forest / Sage Teal Palette (Light)
 val ForestTealLight = Color(0xFF2C5E54)
 val OnForestTealLight = Color(0xFFFFFFFF)
 val SageContainerLight = Color(0xFFD4E8E2)
@@ -33,7 +32,6 @@ val SurfaceContainerLight = Color(0xFFEBEFED)
 val SurfaceContainerHighLight = Color(0xFFE5E9E7)
 val SurfaceContainerHighestLight = Color(0xFFE0E3E1)
 
-// Forest / Sage Teal Palette (Dark)
 val ForestTealDark = Color(0xFF86BCAE)
 val OnForestTealDark = Color(0xFF00372F)
 val SageContainerDark = Color(0xFF12463D)

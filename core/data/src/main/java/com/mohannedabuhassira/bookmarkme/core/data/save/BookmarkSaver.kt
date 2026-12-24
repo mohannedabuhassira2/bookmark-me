@@ -60,7 +60,6 @@ class BookmarkSaver @Inject internal constructor(
         return true
     }
 
-    /** A page without a title wasn't fetched, as every page the fetcher gets has one. */
     private fun bookmarkOf(metadata: UrlMetadata) = BookmarkEntity(
         url = metadata.url,
         title = metadata.title ?: metadata.url,
@@ -70,10 +69,6 @@ class BookmarkSaver @Inject internal constructor(
         needsPreview = metadata.title == null
     )
 
-    /**
-     * Saves the site the first time one of its links is saved, with its brand color. Later saves
-     * rename it when the page gives the site's name.
-     */
     private suspend fun saveSite(metadata: UrlMetadata): SiteEntity {
         val saved = repository.getSite(metadata.domain)
         val name = metadata.siteName ?: saved?.name ?: metadata.siteNameFromDomain

@@ -103,7 +103,6 @@ internal class TestLinksImporter @Inject constructor(
         return TEST_LINK_URLS.filter { it !in savedUrls }
     }
 
-    /** Saves [urls], 4 at a time, calling [onSaved] after each, and returns how many were saved. */
     suspend fun save(urls: List<String>, onSaved: () -> Unit): Int = coroutineScope {
         val semaphore = Semaphore(4)
         urls

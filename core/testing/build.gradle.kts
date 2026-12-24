@@ -1,5 +1,3 @@
-// What every module's unit tests use. Modules add it with testImplementation, and get each library
-// through it.
 plugins {
     alias(libs.plugins.android.library)
 }

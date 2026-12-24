@@ -38,7 +38,6 @@ android {
     }
     testOptions {
         unitTests {
-            // Robolectric runs the activity with the app's real resources and theme.
             isIncludeAndroidResources = true
         }
     }
@@ -55,8 +54,8 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.timber)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.timber)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

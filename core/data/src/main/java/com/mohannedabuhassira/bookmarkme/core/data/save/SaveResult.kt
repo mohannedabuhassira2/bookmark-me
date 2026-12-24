@@ -7,7 +7,6 @@ sealed interface SaveResult {
     data object NoLink : SaveResult
 }
 
-/** What to tell the user after a save. */
 val SaveResult.message: String
     get() = when (this) {
         is SaveResult.Saved -> "Saved a link from $siteName"
