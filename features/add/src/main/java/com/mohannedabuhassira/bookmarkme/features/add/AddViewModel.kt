@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 internal class AddViewModel @Inject constructor(
@@ -41,8 +42,6 @@ internal class AddViewModel @Inject constructor(
     private val isSaving = MutableStateFlow(false)
     private val closedChannel = Channel<Unit>(Channel.CONFLATED)
 
-    val closed: Flow<Unit> = closedChannel.receiveAsFlow()
-
     @OptIn(ExperimentalCoroutinesApi::class)
     private val preview: Flow<PreviewState> = snapshotFlow { text }
         .map { Input(isBlank = it.isBlank(), link = Links.firstIn(it)) }
@@ -52,7 +51,7 @@ internal class AddViewModel @Inject constructor(
             when {
                 link != null -> {
                     emit(PreviewState.Loading(Site.unknown(link)))
-                    delay(TYPING_PAUSE_MILLIS)
+                    delay(TYPING_PAUSE_MILLIS.milliseconds)
                     val preview = previewer.preview(link)
                     emit(if (preview.isLoaded) PreviewState.Loaded(preview) else PreviewState.NotLoaded(preview.site))
                 }
@@ -60,6 +59,8 @@ internal class AddViewModel @Inject constructor(
                 else -> emit(PreviewState.NoLink)
             }
         }
+
+    val closed: Flow<Unit> = closedChannel.receiveAsFlow()
 
     val uiState: StateFlow<AddUiState> = combine(preview, isSaving, ::AddUiState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AddUiState())
