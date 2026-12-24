@@ -1,5 +1,3 @@
-// What tests of screens use, on top of core:testing: Robolectric to run activities on the JVM,
-// Compose's test rules, and Hilt's test application.
 plugins {
     alias(libs.plugins.android.library)
 }
