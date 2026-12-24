@@ -11,6 +11,7 @@ import com.mohannedabuhassira.bookmarkme.core.model.Site
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -26,7 +27,11 @@ internal class SiteColorExtractor @Inject constructor(
             .data(site.faviconUrl)
             .allowHardware(false)
             .build()
-        val result = context.imageLoader.execute(request) as? SuccessResult ?: return Site.DEFAULT_BRAND_COLOR_HEX
+        val result = context.imageLoader.execute(request) as? SuccessResult
+        if (result == null) {
+            Timber.d("Couldn't load %s's favicon, using the default color", site.domain)
+            return Site.DEFAULT_BRAND_COLOR_HEX
+        }
 
         return withContext(Dispatchers.Default) {
             val palette = Palette.from(result.drawable.toBitmap()).generate()

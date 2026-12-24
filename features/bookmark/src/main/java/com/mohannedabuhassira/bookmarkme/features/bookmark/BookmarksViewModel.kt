@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -55,6 +56,7 @@ internal class BookmarksViewModel @Inject constructor(
     fun deleteBookmark(id: Long) {
         viewModelScope.launch {
             repository.deleteBookmark(id)
+            Timber.d("Deleted bookmark %d", id)
         }
     }
 

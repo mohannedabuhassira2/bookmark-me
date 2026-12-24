@@ -5,6 +5,7 @@ import com.mohannedabuhassira.linkpreview.LinkPreview
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,7 +17,10 @@ interface UrlMetadataFetcher {
 internal class UrlMetadataFetcherImpl @Inject constructor(
     okHttpClient: OkHttpClient
 ) : UrlMetadataFetcher {
-    private val linkPreview = LinkPreview(okHttpClient)
+    private val linkPreview = LinkPreview(
+        httpClient = okHttpClient,
+        logger = { message, error -> Timber.tag("LinkPreview").d(error, message) }
+    )
 
     override suspend fun fetchMetadata(url: HttpUrl): UrlMetadata {
         val metadata = linkPreview.scrape(url.toString())

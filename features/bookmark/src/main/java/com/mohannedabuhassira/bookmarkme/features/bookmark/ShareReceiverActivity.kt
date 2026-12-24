@@ -9,6 +9,7 @@ import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
 import com.mohannedabuhassira.bookmarkme.core.data.save.message
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 /** Saves a link shared from another app, without opening the app. */
@@ -21,6 +22,7 @@ class ShareReceiverActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val text = intent.sharedText()
         if (text == null) {
+            Timber.d("Ignored a share without text")
             finish()
             return
         }

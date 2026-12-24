@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.androidx.palette.ktx)
     implementation(libs.coil)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.timber)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

@@ -9,6 +9,7 @@ import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.SiteEntity
 import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,23 +22,30 @@ class BookmarkSaver @Inject internal constructor(
     private val previewRetries: PreviewRetries
 ) {
     suspend fun save(text: String): SaveResult {
-        val link = Links.firstIn(text) ?: return SaveResult.NoLink
+        val link = Links.firstIn(text)
+        if (link == null) {
+            Timber.d("No link to save in the text")
+            return SaveResult.NoLink
+        }
 
         val metadata = fetcher.fetchMetadata(link)
         val site = saveSite(metadata)
         val bookmark = bookmarkOf(metadata)
         val id = repository.addBookmark(bookmark)
+        Timber.d("Saved %s from %s", link, site.name)
         if (bookmark.needsPreview) {
+            Timber.w("Couldn't read a page from %s, retrying its preview later", metadata.domain)
             previewRetries.schedule()
         }
         return SaveResult.Saved(bookmark.copy(id = id), site.name)
     }
 
-    /** Fetches the previews that couldn't be fetched when saved. True when none is missing any more. */
-    suspend fun retryMissingPreviews(): Boolean =
-        repository.getBookmarksNeedingPreview()
-            .map { saved -> retryPreview(saved) }
-            .all { it }
+    suspend fun retryMissingPreviews(): Boolean {
+        val missing = repository.getBookmarksNeedingPreview()
+        val fetched = missing.count { saved -> retryPreview(saved) }
+        Timber.d("Fetched %d of %d missing previews", fetched, missing.size)
+        return fetched == missing.size
+    }
 
     private suspend fun retryPreview(saved: BookmarkEntity): Boolean {
         val link = saved.url.toHttpUrlOrNull() ?: return true
