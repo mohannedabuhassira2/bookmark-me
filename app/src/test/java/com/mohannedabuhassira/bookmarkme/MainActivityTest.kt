@@ -1,7 +1,8 @@
 package com.mohannedabuhassira.bookmarkme
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,6 +30,7 @@ class MainActivityTest {
         // given a fresh install
 
         // when the activity starts
+        composeRule.waitUntilExactlyOneExists(hasText("Wow, so empty!"))
 
         // then
         composeRule.onNodeWithText("Bookmark Me").assertIsDisplayed()

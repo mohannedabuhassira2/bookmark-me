@@ -1,5 +1,16 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmarks
 
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
+import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
+import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import javax.inject.Inject
+
 /** Links to try metadata on, by site: a label and its URL. For testing the add-link sheet. */
 internal val TEST_LINKS = listOf(
     "YouTube" to listOf(
@@ -81,4 +92,33 @@ internal val TEST_LINKS = listOf(
     )
 )
 
-val TEST_LINK_URLS: List<String> = TEST_LINKS.flatMap { (_, links) -> links.map { (_, url) -> url } }
+private val TEST_LINK_URLS: List<String> = TEST_LINKS.flatMap { (_, links) -> links.map { (_, url) -> url } }
+
+internal class TestLinksImporter @Inject constructor(
+    private val repository: BookmarkRepository,
+    private val bookmarkSaver: BookmarkSaver
+) {
+    suspend fun unsaved(): List<String> {
+        val savedUrls = repository.getAllBookmarks().first().map { it.url }.toSet()
+        return TEST_LINK_URLS.filter { it !in savedUrls }
+    }
+
+    /** Saves [urls], 4 at a time, calling [onSaved] after each, and returns how many were saved. */
+    suspend fun save(urls: List<String>, onSaved: () -> Unit): Int = coroutineScope {
+        val semaphore = Semaphore(4)
+        urls
+            .map { url ->
+                async {
+                    semaphore.withPermit {
+                        val result = bookmarkSaver.save(url)
+                        onSaved()
+                        result is SaveResult.Saved
+                    }
+                }
+            }
+            .awaitAll()
+            .count { it }
+    }
+
+    suspend fun removeAll(): Int = repository.deleteBookmarks(TEST_LINK_URLS)
+}

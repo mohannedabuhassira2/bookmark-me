@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_title">Bookmark Me</string>
+    <string name="cant_open_link">Can\'t open this link</string>
+
+    <string name="search">Search</string>
+    <string name="search_placeholder">Search your bookmarks</string>
+    <string name="close_search">Close search</string>
+    <string name="clear_search">Clear search</string>
+    <string name="add_link">Add link</string>
+    <string name="all_sites">All</string>
+
+    <string name="no_bookmarks_title">Wow, so empty!</string>
+    <string name="no_bookmarks_message">Share a link from any app, or tap + at the top, to save your first bookmark.</string>
+    <string name="no_results_title">Nothing found</string>
+    <string name="no_results_message">No bookmarks match your search.</string>
+
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="saved_ago">Saved %1$s</string>
+    <string name="delete">Delete</string>
+
+    <string name="save_link_title">Save a link</string>
+    <string name="save_link_message">Paste a link, or any text with one in it.</string>
+    <string name="paste">Paste</string>
+    <string name="clear">Clear</string>
+    <string name="show_test_links">Show test links</string>
+    <string name="hide_test_links">Hide test links</string>
+    <string name="add_all">Add all</string>
+    <string name="remove_all">Remove all</string>
+    <string name="adding_test_links">Adding test links: %1$d of %2$d</string>
+    <string name="reading_page">Reading the page…</string>
+    <string name="save">Save</string>
+</resources>

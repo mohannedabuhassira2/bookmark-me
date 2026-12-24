@@ -26,4 +26,5 @@ dependencies {
     api(libs.hilt.android.testing)
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui.test.junit4)
+    api(libs.androidx.compose.ui.test.manifest)
 }

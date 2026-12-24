@@ -26,13 +26,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -51,21 +52,25 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mohannedabuhassira.bookmarkme.core.data.Links
-import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
+import com.mohannedabuhassira.bookmarkme.core.designsystem.theme.BookmarkMeTheme
+import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.AddLinkState
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.Progress
+import com.mohannedabuhassira.bookmarkme.features.bookmarks.R
 import com.mohannedabuhassira.bookmarkme.features.bookmarks.TEST_LINKS
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddLinkSheet(
+internal fun AddLinkSheet(
     state: AddLinkState,
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
@@ -77,57 +82,72 @@ fun AddLinkSheet(
         skipPartiallyExpanded = true,
         confirmValueChange = { it != SheetValue.Hidden || !isSaving }
     )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
+    ) {
+        AddLinkForm(
+            state = state,
+            onSave = onSave,
+            onAddAllTestLinks = onAddAllTestLinks,
+            onRemoveAllTestLinks = onRemoveAllTestLinks
+        )
+    }
+}
+
+@Composable
+private fun AddLinkForm(
+    state: AddLinkState,
+    onSave: (String) -> Unit,
+    onAddAllTestLinks: () -> Unit,
+    onRemoveAllTestLinks: () -> Unit
+) {
     var text by rememberSaveable { mutableStateOf("") }
-    // The error belongs to the text that was saved; editing it hides the error.
     var savedText by rememberSaveable { mutableStateOf<String?>(null) }
     val save = {
         savedText = text
         onSave(text)
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "Save a link",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Paste a link, or any text with one in it.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            LinkField(
-                text = text,
-                onTextChange = { text = it },
-                error = state.error?.takeIf { savedText == text },
-                enabled = !state.isSaving,
-                onDone = save
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.save_link_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
             )
-            SitePreview(text = text)
-            TestLinks(
-                enabled = !state.isSaving,
-                progress = state.testLinksProgress,
-                onPick = { text = it },
-                onAddAll = onAddAllTestLinks,
-                onRemoveAll = onRemoveAllTestLinks
-            )
-            SaveButton(
-                isSaving = state.isSaving,
-                enabled = text.isNotBlank(),
-                onClick = save
+            Text(
+                text = stringResource(R.string.save_link_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        LinkField(
+            text = text,
+            onTextChange = { text = it },
+            error = state.error?.takeIf { savedText == text },
+            enabled = !state.isSaving,
+            onDone = save
+        )
+        SitePreview(text = text)
+        TestLinks(
+            enabled = !state.isSaving,
+            progress = state.testLinksProgress,
+            onPick = { text = it },
+            onAddAll = onAddAllTestLinks,
+            onRemoveAll = onRemoveAllTestLinks
+        )
+        SaveButton(
+            isSaving = state.isSaving,
+            enabled = text.isNotBlank(),
+            onClick = save
+        )
     }
 }
 
@@ -177,13 +197,13 @@ private fun LinkField(
                     enabled = enabled,
                     modifier = Modifier.padding(end = 4.dp)
                 ) {
-                    Text("Paste")
+                    Text(stringResource(R.string.paste))
                 }
             } else {
                 IconButton(onClick = { onTextChange("") }, enabled = enabled) {
                     Icon(
                         painter = painterResource(AppIcons.Clear),
-                        contentDescription = "Clear"
+                        contentDescription = stringResource(R.string.clear)
                     )
                 }
             }
@@ -203,7 +223,6 @@ private fun LinkField(
     )
 }
 
-/** The favicon and domain of the link in [text], once there is one. */
 @Composable
 private fun SitePreview(text: String) {
     val site = remember(text) {
@@ -220,22 +239,14 @@ private fun SitePreview(text: String) {
         exit = shrinkVertically() + fadeOut()
     ) {
         val site = shownSite ?: return@AnimatedVisibility
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        SiteLabel(
+            site = site,
+            text = site.domain,
             modifier = Modifier.padding(horizontal = 4.dp)
-        ) {
-            SiteFavicon(site = site, modifier = Modifier.size(24.dp))
-            Text(
-                text = site.domain,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TestLinks(
     enabled: Boolean,
@@ -248,7 +259,7 @@ private fun TestLinks(
 
     Column {
         TextButton(onClick = { isExpanded = !isExpanded }) {
-            Text(if (isExpanded) "Hide test links" else "Show test links")
+            Text(stringResource(if (isExpanded) R.string.hide_test_links else R.string.show_test_links))
         }
         AnimatedVisibility(visible = isExpanded) {
             Column(
@@ -264,13 +275,13 @@ private fun TestLinks(
                         onClick = onAddAll,
                         enabled = enabled && progress == null
                     ) {
-                        Text("Add all")
+                        Text(stringResource(R.string.add_all))
                     }
                     OutlinedButton(
                         onClick = onRemoveAll,
                         enabled = enabled && progress == null
                     ) {
-                        Text("Remove all")
+                        Text(stringResource(R.string.remove_all))
                     }
                 }
                 progress?.let { TestLinksProgress(it) }
@@ -304,7 +315,7 @@ private fun TestLinksProgress(progress: Progress) {
         modifier = Modifier.padding(vertical = 4.dp)
     ) {
         Text(
-            text = "Adding test links: ${progress.done} of ${progress.total}",
+            text = stringResource(R.string.adding_test_links, progress.done, progress.total),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -336,9 +347,24 @@ private fun SaveButton(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.size(12.dp))
-            Text("Reading the page…")
+            Text(stringResource(R.string.reading_page))
         } else {
-            Text("Save")
+            Text(stringResource(R.string.save))
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AddLinkFormPreview() {
+    BookmarkMeTheme {
+        Surface {
+            AddLinkForm(
+                state = AddLinkState(isOpen = true),
+                onSave = {},
+                onAddAllTestLinks = {},
+                onRemoveAllTestLinks = {}
+            )
         }
     }
 }
