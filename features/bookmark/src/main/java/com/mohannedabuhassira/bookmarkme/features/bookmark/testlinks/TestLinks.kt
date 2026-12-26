@@ -23,7 +23,6 @@ internal val TEST_LINKS = listOf(
     "Facebook" to listOf(
         "Post" to "https://www.facebook.com/permalink.php?story_fbid=pfbid0nvHBJ8WvkBkdiJVAPNUMFciQ9eNxETqH1ma4oNZ46i4eV6MPA8WAUfwDWAEnYDMBl&id=485126555574082",
         "Photo" to "https://www.facebook.com/photo/?fbid=177718774156870&set=a.177718754156872",
-        "Video" to "https://www.facebook.com/watch/?v=1244126239106719",
         "Reel" to "https://www.facebook.com/reel/789201800256931",
         "Share Link" to "https://www.facebook.com/share/p/18WdGREeG9/"
     ),
@@ -83,8 +82,6 @@ internal val TEST_LINKS = listOf(
         "Wikipedia" to "https://en.wikipedia.org/wiki/Open_Graph_protocol",
         "News" to "https://www.bbc.com/news",
         "LinkedIn" to "https://www.linkedin.com/company/google",
-        "Blocked (403)" to "https://stackoverflow.com/questions/11227809",
-        "Medium" to "https://medium.com/androiddevelopers",
         "Amazon" to "https://www.amazon.com/dp/B09SWW583J",
         "The Verge" to "https://www.theverge.com/tech",
         "Android Developers" to "https://developer.android.com/develop/ui/compose",
