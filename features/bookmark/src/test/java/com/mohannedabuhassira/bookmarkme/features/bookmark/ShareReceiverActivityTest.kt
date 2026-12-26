@@ -12,6 +12,7 @@ import dagger.hilt.android.testing.HiltTestApplication
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -42,17 +43,36 @@ class ShareReceiverActivityTest {
     }
 
     @Test
-    fun `shared text is saved, said so and the activity closes`() {
+    fun `a shared link is said to be saving, the activity closes at once, and it's saved after it's gone`() {
         // given
-        coEvery { bookmarkSaver.save("https://theverge.com") } returns SaveResult.Saved(BookmarkEntity(id = 1, url = "https://theverge.com", title = "The Verge", domain = "theverge.com"), "The Verge")
+        val pageRead = CompletableDeferred<Unit>()
+        coEvery { bookmarkSaver.save("Read this https://www.theverge.com") } coAnswers {
+            pageRead.await()
+            SaveResult.Saved(BookmarkEntity(id = 1, url = "https://www.theverge.com", title = "The Verge", domain = "theverge.com"), "The Verge")
+        }
 
         // when
-        val activity = Robolectric.buildActivity(ShareReceiverActivity::class.java, share("https://theverge.com")).create().get()
+        val controller = Robolectric.buildActivity(ShareReceiverActivity::class.java, share("Read this https://www.theverge.com")).create()
+        val finishedBeforeSaving = controller.get().isFinishing
+        controller.destroy()
+        pageRead.complete(Unit)
         shadowOf(Looper.getMainLooper()).idle()
 
         // then
-        assertEquals("Saved a link from The Verge", ShadowToast.getTextOfLatestToast())
+        assertTrue(finishedBeforeSaving)
+        assertEquals("Saving a link from theverge.com", ShadowToast.getTextOfLatestToast())
+        coVerify { bookmarkSaver.save("Read this https://www.theverge.com") }
+    }
+
+    @Test
+    fun `shared text without a link says so and closes without saving`() {
+        // when
+        val activity = Robolectric.buildActivity(ShareReceiverActivity::class.java, share("no link here")).create().get()
+
+        // then
+        assertEquals("No link found to save", ShadowToast.getTextOfLatestToast())
         assertTrue(activity.isFinishing)
+        coVerify(exactly = 0) { bookmarkSaver.save(any()) }
     }
 
     @Test
