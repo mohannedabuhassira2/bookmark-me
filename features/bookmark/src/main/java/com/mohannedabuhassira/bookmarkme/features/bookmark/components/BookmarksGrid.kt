@@ -23,8 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -144,10 +145,11 @@ private fun Cards(
 ) {
     val shownIds = remember { mutableSetOf<Long>() }
 
-    // The grid keeps showing the card it showed when newer ones are added above it. At the top,
-    // stay at the top so the newer ones show.
-    remember(items.firstOrNull()?.bookmark?.id) {
-        Snapshot.withoutReadObservation {
+    val firstId = items.firstOrNull()?.bookmark?.id
+    val keptFirstId = remember { mutableStateOf(firstId) }
+    SideEffect {
+        if (keptFirstId.value != firstId) {
+            keptFirstId.value = firstId
             if (gridState.firstVisibleItemIndex == 0) {
                 gridState.requestScrollToItem(0, gridState.firstVisibleItemScrollOffset)
             }
