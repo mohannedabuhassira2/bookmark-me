@@ -23,6 +23,9 @@ import com.mohannedabuhassira.bookmarkme.core.model.Site
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import com.mohannedabuhassira.bookmarkme.features.bookmark.components.BookmarksGrid
 import com.mohannedabuhassira.bookmarkme.features.bookmark.components.BookmarksHeader
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun BookmarksScreen(viewModel: BookmarksViewModel) {
@@ -43,7 +46,8 @@ internal fun BookmarksScreen(viewModel: BookmarksViewModel) {
             }
         },
         onDelete = { viewModel.deleteBookmark(it.bookmark.id) },
-        onAddClick = viewModel::requestAdd
+        onAddClick = viewModel::requestAdd,
+        onHighlightEnd = viewModel::endHighlight
     )
 }
 
@@ -56,6 +60,7 @@ private fun BookmarksContent(
     onOpen: (BookmarkItem) -> Unit,
     onDelete: (BookmarkItem) -> Unit,
     onAddClick: () -> Unit,
+    onHighlightEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val gridState = rememberLazyStaggeredGridState()
@@ -71,6 +76,19 @@ private fun BookmarksContent(
 
     LaunchedEffect(state.selectedDomain, state.searchQuery) {
         gridState.scrollToItem(0)
+    }
+
+    LaunchedEffect(state.highlightedId) {
+        if (state.highlightedId == null) {
+            return@LaunchedEffect
+        }
+
+        val index = state.bookmarks.indexOfFirst { it.bookmark.id == state.highlightedId }
+        if (index >= 0) {
+            launch { gridState.animateScrollToItem(index) }
+        }
+        delay(HIGHLIGHT_MILLIS.milliseconds)
+        onHighlightEnd()
     }
 
     LaunchedEffect(gridState.isScrollInProgress) {
@@ -104,6 +122,8 @@ private fun BookmarksContent(
     }
 }
 
+private const val HIGHLIGHT_MILLIS = 3_000L
+
 @Preview(showBackground = true)
 @Composable
 private fun BookmarksContentPreview() {
@@ -126,7 +146,8 @@ private fun BookmarksContentPreview() {
             onSearchQueryChange = {},
             onOpen = {},
             onDelete = {},
-            onAddClick = {}
+            onAddClick = {},
+            onHighlightEnd = {}
         )
     }
 }

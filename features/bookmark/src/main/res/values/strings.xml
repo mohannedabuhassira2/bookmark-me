@@ -19,6 +19,11 @@
     <string name="saved_ago">Saved %1$s</string>
     <string name="delete">Delete</string>
 
+    <string name="saved_links_channel">Saved links</string>
+    <string name="saved">Saved</string>
+    <string name="nothing_saved">Nothing saved</string>
+    <string name="no_link_found">No link found in what was shared</string>
+
     <string name="test_links">Test links</string>
     <string name="add_all">Add all</string>
     <string name="remove_all">Remove all</string>

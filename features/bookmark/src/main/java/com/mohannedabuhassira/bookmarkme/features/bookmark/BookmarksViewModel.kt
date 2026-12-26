@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
+import com.mohannedabuhassira.bookmarkme.features.bookmark.share.BookmarkHighlight
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -25,12 +26,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 internal class BookmarksViewModel @Inject constructor(
-    private val repository: BookmarkRepository
+    private val repository: BookmarkRepository,
+    bookmarkHighlight: BookmarkHighlight
 ) : ViewModel() {
     var searchQuery by mutableStateOf("")
         private set
 
     private val selectedDomain = MutableStateFlow<String?>(null)
+    private val highlightedId = MutableStateFlow<Long?>(null)
     private val addRequestsChannel = Channel<Unit>(Channel.CONFLATED)
 
     val addRequests: Flow<Unit> = addRequestsChannel.receiveAsFlow()
@@ -40,10 +43,27 @@ internal class BookmarksViewModel @Inject constructor(
         repository.getAllSites(),
         snapshotFlow { searchQuery },
         selectedDomain,
+        highlightedId,
         ::buildBookmarksUiState
     )
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BookmarksUiState())
+
+    init {
+        viewModelScope.launch {
+            bookmarkHighlight.requests.collect { id -> highlight(id) }
+        }
+    }
+
+    private fun highlight(id: Long) {
+        selectedDomain.value = null
+        searchQuery = ""
+        highlightedId.value = id
+    }
+
+    fun endHighlight() {
+        highlightedId.value = null
+    }
 
     fun selectSite(domain: String?) {
         selectedDomain.update { if (it == domain) null else domain }

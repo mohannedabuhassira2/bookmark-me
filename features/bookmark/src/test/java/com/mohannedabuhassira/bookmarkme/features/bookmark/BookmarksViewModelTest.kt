@@ -2,6 +2,7 @@ package com.mohannedabuhassira.bookmarkme.features.bookmark
 
 import androidx.compose.runtime.snapshots.Snapshot
 import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
+import com.mohannedabuhassira.bookmarkme.features.bookmark.share.BookmarkHighlight
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -25,6 +26,8 @@ class BookmarksViewModelTest {
     @MockK
     private lateinit var repository: BookmarkRepository
 
+    private val bookmarkHighlight = BookmarkHighlight()
+
     private lateinit var sut: BookmarksViewModel
 
     @Before
@@ -33,7 +36,7 @@ class BookmarksViewModelTest {
         MockKAnnotations.init(this)
         every { repository.getAllBookmarks() } returns flowOf(listOf(bookmark(1, VERGE, "Robots"), bookmark(2, YOUTUBE, "Gaming")))
         every { repository.getAllSites() } returns flowOf(listOf(VERGE.toEntity(), YOUTUBE.toEntity()))
-        sut = BookmarksViewModel(repository)
+        sut = BookmarksViewModel(repository, bookmarkHighlight)
     }
 
     @After
@@ -96,5 +99,34 @@ class BookmarksViewModelTest {
 
         // then
         sut.addRequests.first()
+    }
+
+    @Test
+    fun `a highlighted bookmark shows among all bookmarks`() = runTest {
+        // given
+        sut.selectSite(YOUTUBE.domain)
+        sut.updateSearchQuery("gaming")
+
+        // when
+        bookmarkHighlight.request(1)
+        Snapshot.sendApplyNotifications()
+
+        // then
+        val state = sut.uiState.first { it.highlightedId == 1L && it.searchQuery.isEmpty() }
+        assertEquals(null, state.selectedDomain)
+        assertEquals(listOf(1L, 2L), state.bookmarks.map { it.bookmark.id })
+    }
+
+    @Test
+    fun `ending the highlight clears it`() = runTest {
+        // given
+        bookmarkHighlight.request(1)
+        sut.uiState.first { it.highlightedId == 1L }
+
+        // when
+        sut.endHighlight()
+
+        // then
+        sut.uiState.first { !it.isLoading && it.highlightedId == null }
     }
 }

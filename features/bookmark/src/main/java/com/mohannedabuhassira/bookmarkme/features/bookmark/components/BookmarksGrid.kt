@@ -26,6 +26,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -44,6 +46,7 @@ import com.mohannedabuhassira.bookmarkme.features.bookmark.BookmarkItem
 import com.mohannedabuhassira.bookmarkme.features.bookmark.BookmarksUiState
 import com.mohannedabuhassira.bookmarkme.features.bookmark.R
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun BookmarksGrid(
@@ -80,6 +83,7 @@ internal fun BookmarksGrid(
 
         else -> Cards(
             items = state.bookmarks,
+            highlightedId = state.highlightedId,
             gridState = gridState,
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -138,12 +142,13 @@ private fun EmptyState(
 @Composable
 private fun Cards(
     items: List<BookmarkItem>,
+    highlightedId: Long?,
     gridState: LazyStaggeredGridState,
     contentPadding: PaddingValues,
     onOpen: (BookmarkItem) -> Unit,
     onDelete: (BookmarkItem) -> Unit
 ) {
-    val shownIds = remember { mutableSetOf<Long>() }
+    val shownIds = rememberSaveable(saver = ShownIdsSaver) { mutableSetOf() }
 
     val firstId = items.firstOrNull()?.bookmark?.id
     val keptFirstId = remember { mutableStateOf(firstId) }
@@ -172,11 +177,17 @@ private fun Cards(
                 onDelete = { onDelete(item) },
                 modifier = Modifier
                     .animateItem()
-                    .riseIn(enabled = risesIn, delayMillis = if (index < 8) index * 40 else 0)
+                    .riseIn(enabled = risesIn, delayMillis = if (index < 8) index * 40 else 0),
+                highlighted = item.bookmark.id == highlightedId
             )
         }
     }
 }
+
+private val ShownIdsSaver = Saver<MutableSet<Long>, LongArray>(
+    save = { it.toLongArray() },
+    restore = { it.toMutableSet() }
+)
 
 @Composable
 private fun Modifier.riseIn(enabled: Boolean, delayMillis: Int): Modifier {
@@ -184,7 +195,7 @@ private fun Modifier.riseIn(enabled: Boolean, delayMillis: Int): Modifier {
 
     LaunchedEffect(Unit) {
         if (progress.value < 1f) {
-            delay(delayMillis.toLong())
+            delay(delayMillis.toLong().milliseconds)
             progress.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow))
         }
     }

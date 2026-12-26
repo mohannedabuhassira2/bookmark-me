@@ -10,7 +10,8 @@ internal data class BookmarksUiState(
     val tabs: List<SiteTab> = emptyList(),
     val selectedDomain: String? = null,
     val searchQuery: String = "",
-    val bookmarks: List<BookmarkItem> = emptyList()
+    val bookmarks: List<BookmarkItem> = emptyList(),
+    val highlightedId: Long? = null
 )
 
 internal data class SiteTab(
@@ -31,7 +32,8 @@ internal fun buildBookmarksUiState(
     bookmarks: List<BookmarkEntity>,
     sites: List<SiteEntity>,
     query: String,
-    selectedDomain: String?
+    selectedDomain: String?,
+    highlightedId: Long? = null
 ): BookmarksUiState {
     val sitesByDomain = sites.associate { it.domain to it.toSite() }
     val tabs = buildTabs(bookmarks, sitesByDomain)
@@ -47,7 +49,8 @@ internal fun buildBookmarksUiState(
         bookmarks = bookmarks
             .filter { selected == null || it.domain == selected }
             .map { BookmarkItem(it, sitesByDomain.siteOf(it.domain)) }
-            .filter { it.matches(trimmedQuery) }
+            .filter { it.matches(trimmedQuery) },
+        highlightedId = highlightedId
     )
 }
 

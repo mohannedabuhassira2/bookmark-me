@@ -1,6 +1,9 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmark.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -52,15 +56,25 @@ internal fun BookmarkCard(
     item: BookmarkItem,
     onClick: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false
 ) {
     val brandColor = item.site.brandColor
     val shape = RoundedCornerShape(16.dp)
+    val highlight by animateFloatAsState(
+        targetValue = if (highlighted) 1f else 0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        label = "highlight"
+    )
 
     Card(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = 1f + HIGHLIGHT_SCALE * highlight
+                scaleY = 1f + HIGHLIGHT_SCALE * highlight
+            }
             .shadow(
                 elevation = 10.dp,
                 shape = shape,
@@ -69,7 +83,10 @@ internal fun BookmarkCard(
             ),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = brandTint(brandColor)),
-        border = BorderStroke(1.dp, brandColor.copy(alpha = 0.18f))
+        border = BorderStroke(
+            width = 1.dp + 2.dp * highlight.coerceIn(0f, 1f),
+            color = brandColor.copy(alpha = 0.18f + 0.82f * highlight.coerceIn(0f, 1f))
+        )
     ) {
         item.bookmark.thumbnailUrl
             ?.takeIf { it.isNotBlank() }
@@ -101,6 +118,8 @@ internal fun BookmarkCard(
         Footer(savedAt = item.bookmark.createdAt, onDelete = onDelete)
     }
 }
+
+private const val HIGHLIGHT_SCALE = 0.04f
 
 @Composable
 private fun Thumbnail(url: String) {

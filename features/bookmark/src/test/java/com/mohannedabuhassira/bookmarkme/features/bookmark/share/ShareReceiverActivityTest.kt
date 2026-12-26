@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.features.bookmark
+package com.mohannedabuhassira.bookmarkme.features.bookmark.share
 
 import android.content.Intent
 import android.os.Looper
@@ -12,8 +12,8 @@ import dagger.hilt.android.testing.HiltTestApplication
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -23,7 +23,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
 
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
@@ -37,18 +36,23 @@ class ShareReceiverActivityTest {
     @JvmField
     val bookmarkSaver: BookmarkSaver = mockk()
 
+    @BindValue
+    @JvmField
+    internal val saveNotifier: SaveNotifier = mockk(relaxed = true)
+
     @Before
     fun setUp() {
         hiltRule.inject()
     }
 
     @Test
-    fun `a shared link is said to be saving, the activity closes at once, and it's saved after it's gone`() {
+    fun `the activity closes at once, and the shared text is saved and announced after it's gone`() {
         // given
         val pageRead = CompletableDeferred<Unit>()
+        val saved = SaveResult.Saved(BookmarkEntity(id = 1, url = "https://www.theverge.com", title = "Tech", domain = "theverge.com"), "The Verge")
         coEvery { bookmarkSaver.save("Read this https://www.theverge.com") } coAnswers {
             pageRead.await()
-            SaveResult.Saved(BookmarkEntity(id = 1, url = "https://www.theverge.com", title = "The Verge", domain = "theverge.com"), "The Verge")
+            saved
         }
 
         // when
@@ -60,19 +64,7 @@ class ShareReceiverActivityTest {
 
         // then
         assertTrue(finishedBeforeSaving)
-        assertEquals("Saving a link from theverge.com", ShadowToast.getTextOfLatestToast())
-        coVerify { bookmarkSaver.save("Read this https://www.theverge.com") }
-    }
-
-    @Test
-    fun `shared text without a link says so and closes without saving`() {
-        // when
-        val activity = Robolectric.buildActivity(ShareReceiverActivity::class.java, share("no link here")).create().get()
-
-        // then
-        assertEquals("No link found to save", ShadowToast.getTextOfLatestToast())
-        assertTrue(activity.isFinishing)
-        coVerify(exactly = 0) { bookmarkSaver.save(any()) }
+        verify { saveNotifier.notify(saved) }
     }
 
     @Test
@@ -86,6 +78,7 @@ class ShareReceiverActivityTest {
         // then
         assertTrue(activity.isFinishing)
         coVerify(exactly = 0) { bookmarkSaver.save(any()) }
+        verify(exactly = 0) { saveNotifier.notify(any()) }
     }
 
     private fun share(text: String) =
