@@ -18,7 +18,7 @@ dependencyResolutionManagement {
         // link-preview, published by ../link-preview/scripts/publish-local.sh
         mavenLocal {
             content {
-                includeGroup("com.mohannedabuhassira")
+                includeGroup("io.github.mohannedabuhassira2")
             }
         }
     }

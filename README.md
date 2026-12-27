@@ -77,6 +77,56 @@ app ──► features:bookmark ──┐
 
 ---
 
+## 📖 The Story
+
+Bookmark Me started in early December 2026 with a simple goal: share a link to the app and get a
+clean preview card back.
+
+The first version fetched pages with [unfurl](https://github.com/saket/unfurl) and displayed
+whatever it found. That worked well for blogs and news sites, but failed on the links I actually
+save—YouTube, Instagram, and TikTok routinely returned a generic "YouTube" title and no image.
+
+To fix this, I wrote custom extractors one site at a time: YouTube and Facebook first, followed by
+Instagram, Reddit, Threads, X, and TikTok. Each one was a brittle pile of regexes with a safe
+fallback, while anything unsupported landed in an "Other" tab. The extractors kept growing—and kept
+breaking.
+
+Looking for a cleaner architecture, I studied [metascraper](https://github.com/microlinkhq/metascraper),
+a Node.js library that resolves metadata through ordered fallback rules ([Open Graph](https://ogp.me),
+[Twitter Cards](https://developer.x.com/en/docs/x-for-websites/cards/overview/abouts-cards),
+[JSON-LD](https://json-ld.org), plain meta tags) paired with site-specific overrides. I rewrote my
+extractors around that model as a post-processing step after unfurl.
+
+Once the rules did most of the heavy lifting, unfurl itself became the bottleneck. I dug into its
+internals and ported its fetching strategy: stream only up to the closing `</head>` tag—turning a
+multi-hundred-kilobyte page into a few kilobytes—and rotate through multiple user agents. Combined
+with a lightweight Kotlin take on metascraper's head-only rules, this became metascraper-lite, which
+I extracted into its own repository.
+
+A direct port proved too bloated and hard to follow, so I kept the core ideas from both libraries,
+rewrote everything from scratch in idiomatic Kotlin and [OkHttp](https://github.com/square/okhttp),
+and renamed it [link-preview](https://github.com/mohannedabuhassira2/link-preview). Today, it:
+
+* **Streams minimally:** Reads only the `<head>` whenever possible.
+* **Rotates user agents:** Queries pages as preview bots ([Slackbot](https://api.slack.com/robots),
+  WhatsApp) and a standard browser in turn, keeping the richest result.
+* **Prioritizes smartly:** Runs site-specific rules before generic fallbacks.
+* **Filters noise:** Rejects tracking pixels and video files masquerading as images.
+
+To verify the rewrite actually paid off, I
+[benchmarked](https://github.com/mohannedabuhassira2/link-preview/tree/main/benchmark) link-preview
+against unfurl and metascraper across 500 real-world links—articles, homepages, blogs, GitHub repos,
+and the social platforms I save most. link-preview gives a similar download size to unfurl and
+roughly four times less than metascraper, while providing metadata similar to metascraper's and
+better than unfurl's.
+
+With reliable previews in place, the app outgrew its hardcoded list of "supported apps." It now
+groups bookmarks automatically by source site, falling back to the domain name when a page doesn't
+identify itself. The UI was redesigned around dynamic site tabs and a staggered card grid—each card
+floating over a colored shadow sampled directly from the site's favicon.
+
+---
+
 ## 🔗 link-preview
 
 Previews come from [link-preview](https://github.com/mohannedabuhassira2/link-preview), a standalone

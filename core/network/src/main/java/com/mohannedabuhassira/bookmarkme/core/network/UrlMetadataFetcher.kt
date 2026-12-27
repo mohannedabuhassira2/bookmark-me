@@ -29,11 +29,11 @@ internal class UrlMetadataFetcherImpl @Inject constructor(
         return UrlMetadata(
             url = url.toString(),
             domain = Site.domainOf(pageUrl),
-            siteName = metadata.publisher,
+            siteName = metadata.siteName,
             siteNameFromDomain = siteNameOf(pageUrl) ?: pageUrl.host,
             title = metadata.title,
             description = metadata.description,
-            previewImageUrl = metadata.image
+            previewImageUrl = metadata.imageUrl
         )
     }
 
