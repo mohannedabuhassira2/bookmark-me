@@ -160,5 +160,4 @@ uploading it:
 * **Database migrations:** export Room schemas and add migrations before the first release.
 * **Shared build logic:** move the settings every module repeats (SDK levels, Java version) into
   Gradle convention plugins.
-* **Remove the test links:** the developer tool for trying previews goes once previews are settled.
 * **Publish link-preview:** release the library publicly so the app no longer needs a local build.

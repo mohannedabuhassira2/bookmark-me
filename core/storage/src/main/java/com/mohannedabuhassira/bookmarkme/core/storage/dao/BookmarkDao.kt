@@ -26,9 +26,6 @@ internal interface BookmarkDao {
     @Query("DELETE FROM bookmarks WHERE id = :id")
     suspend fun deleteBookmarkById(id: Long): Int
 
-    @Query("DELETE FROM bookmarks WHERE url IN (:urls)")
-    suspend fun deleteBookmarksByUrl(urls: List<String>): Int
-
     @Query("SELECT * FROM sites")
     fun getAllSites(): Flow<List<SiteEntity>>
 

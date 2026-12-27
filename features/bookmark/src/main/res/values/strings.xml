@@ -23,9 +23,4 @@
     <string name="saved">Saved</string>
     <string name="nothing_saved">Nothing saved</string>
     <string name="no_link_found">No link found in what was shared</string>
-
-    <string name="test_links">Test links</string>
-    <string name="add_all">Add all</string>
-    <string name="remove_all">Remove all</string>
-    <string name="adding_test_links">%1$d of %2$d</string>
 </resources>

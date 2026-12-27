@@ -14,7 +14,6 @@ class BookmarkRepository @Inject internal constructor(private val dao: BookmarkD
     suspend fun addBookmark(bookmark: BookmarkEntity): Long = dao.insertBookmark(bookmark)
     suspend fun updateBookmark(bookmark: BookmarkEntity) = dao.updateBookmark(bookmark)
     suspend fun deleteBookmark(id: Long): Int = dao.deleteBookmarkById(id)
-    suspend fun deleteBookmarks(urls: List<String>): Int = dao.deleteBookmarksByUrl(urls)
 
     fun getAllSites(): Flow<List<SiteEntity>> = dao.getAllSites()
     suspend fun getSite(domain: String): SiteEntity? = dao.getSite(domain)

@@ -85,14 +85,12 @@ class BookmarkRepositoryTest {
     fun `deleting tells how many bookmarks were deleted`() = runTest {
         // given
         coEvery { dao.deleteBookmarkById(7) } returns 1
-        coEvery { dao.deleteBookmarksByUrl(listOf(URL)) } returns 0
 
         // when
-        val byId = sut.deleteBookmark(7)
-        val byUrl = sut.deleteBookmarks(listOf(URL))
+        val deleted = sut.deleteBookmark(7)
 
         // then
-        assertEquals(1 to 0, byId to byUrl)
+        assertEquals(1, deleted)
     }
 
     private companion object {

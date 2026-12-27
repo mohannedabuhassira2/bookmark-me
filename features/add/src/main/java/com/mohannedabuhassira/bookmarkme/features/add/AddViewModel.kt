@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
@@ -34,12 +33,11 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 internal class AddViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
     private val previewer: BookmarkPreviewer,
     private val bookmarkSaver: BookmarkSaver,
     private val bookmarkHighlight: BookmarkHighlight
 ) : ViewModel() {
-    var text by mutableStateOf(savedStateHandle.get<String>("url").orEmpty())
+    var text by mutableStateOf("")
         private set
 
     private val isSaving = MutableStateFlow(false)

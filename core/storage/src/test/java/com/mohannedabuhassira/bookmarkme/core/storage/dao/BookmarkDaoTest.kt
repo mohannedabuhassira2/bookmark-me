@@ -75,19 +75,17 @@ class BookmarkDaoTest {
     }
 
     @Test
-    fun `bookmarks are deleted by id and by url`() = runTest {
+    fun `a bookmark is deleted by its id`() = runTest {
         // given
         val id = sut.insertBookmark(bookmark(url = OLD))
         sut.insertBookmark(bookmark(url = NEW))
-        sut.insertBookmark(bookmark(url = NEW_TOO))
 
         // when
-        val byId = sut.deleteBookmarkById(id)
-        val byUrl = sut.deleteBookmarksByUrl(listOf(NEW, NEW_TOO))
+        val deleted = sut.deleteBookmarkById(id)
 
         // then
-        assertEquals(1 to 2, byId to byUrl)
-        assertEquals(emptyList<BookmarkEntity>(), sut.getAllBookmarks().first())
+        assertEquals(1, deleted)
+        assertEquals(listOf(NEW), sut.getAllBookmarks().first().map { it.url })
     }
 
     @Test

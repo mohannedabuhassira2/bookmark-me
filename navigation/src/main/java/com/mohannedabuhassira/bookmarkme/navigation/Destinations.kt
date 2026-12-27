@@ -7,5 +7,5 @@ sealed interface Destinations {
     data object Bookmarks : Destinations
 
     @Serializable
-    data class Add(val url: String? = null) : Destinations
+    data object Add : Destinations
 }

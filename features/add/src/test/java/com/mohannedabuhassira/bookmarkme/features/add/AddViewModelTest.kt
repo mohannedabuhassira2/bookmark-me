@@ -1,7 +1,6 @@
 package com.mohannedabuhassira.bookmarkme.features.add
 
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.SavedStateHandle
 import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreview
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreviewer
@@ -12,7 +11,6 @@ import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.verify
@@ -41,9 +39,6 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class AddViewModelTest {
     @MockK
-    private lateinit var savedStateHandle: SavedStateHandle
-
-    @MockK
     private lateinit var previewer: BookmarkPreviewer
 
     @MockK
@@ -60,8 +55,7 @@ class AddViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         MockKAnnotations.init(this)
-        every { savedStateHandle.get<String>("url") } returns null
-        sut = AddViewModel(savedStateHandle, previewer, bookmarkSaver, bookmarkHighlight)
+        sut = AddViewModel(previewer, bookmarkSaver, bookmarkHighlight)
     }
 
     @After
@@ -123,22 +117,6 @@ class AddViewModelTest {
         // then
         assertEquals(PreviewState.NotLoaded(VERGE), sut.uiState.value.preview)
         assertTrue(sut.uiState.value.canSave)
-    }
-
-    @Test
-    fun `a link it was opened with is previewed`() = runTest(dispatcher) {
-        // given
-        every { savedStateHandle.get<String>("url") } returns LINK.toString()
-        coEvery { previewer.preview(LINK) } returns ROBOTS
-        sut = AddViewModel(savedStateHandle, previewer, bookmarkSaver, bookmarkHighlight)
-
-        // when
-        collectState()
-        advanceUntilIdle()
-
-        // then
-        assertEquals(LINK.toString(), sut.text)
-        assertEquals(PreviewState.Loaded(ROBOTS), sut.uiState.value.preview)
     }
 
     @Test

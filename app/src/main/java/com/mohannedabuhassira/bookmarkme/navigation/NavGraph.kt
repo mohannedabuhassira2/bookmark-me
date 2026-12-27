@@ -24,7 +24,7 @@ internal fun BookmarkMeNavGraph(
         predictivePopEnterTransition = { NavTransitions.defaultPopEnter },
         predictivePopExitTransition = { NavTransitions.defaultPopExit }
     ) {
-        bookmarksScreen(onAdd = { navController.navigate(Destinations.Add(it)) })
+        bookmarksScreen(onAdd = { navController.navigate(Destinations.Add) })
         addScreen(onClose = { navController.popBackStack<Destinations.Add>(inclusive = true) })
     }
 }
