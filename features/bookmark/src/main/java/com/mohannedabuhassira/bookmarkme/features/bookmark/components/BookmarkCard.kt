@@ -72,8 +72,11 @@ internal fun BookmarkCard(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = 1f + HIGHLIGHT_SCALE * highlight
-                scaleY = 1f + HIGHLIGHT_SCALE * highlight
+                if (size.minDimension > 0f) {
+                    val growth = 2 * HIGHLIGHT_GROWTH.toPx() * highlight
+                    scaleX = 1f + growth / size.width
+                    scaleY = 1f + growth / size.height
+                }
             }
             .shadow(
                 elevation = 10.dp,
@@ -119,7 +122,8 @@ internal fun BookmarkCard(
     }
 }
 
-private const val HIGHLIGHT_SCALE = 0.04f
+// The same on every side whatever the card's height, so a tall card doesn't grow under the header.
+private val HIGHLIGHT_GROWTH = 4.dp
 
 @Composable
 private fun Thumbnail(url: String) {

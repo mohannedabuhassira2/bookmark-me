@@ -88,7 +88,7 @@ internal fun BookmarksGrid(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = topPadding + 4.dp,
+                top = topPadding + 12.dp,
                 bottom = bottomPadding + 16.dp
             ),
             onOpen = onOpen,
