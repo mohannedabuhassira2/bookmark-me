@@ -15,12 +15,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // link-preview, published by ../link-preview/scripts/publish-local.sh
-        mavenLocal {
-            content {
-                includeGroup("io.github.mohannedabuhassira")
-            }
-        }
     }
 }
 

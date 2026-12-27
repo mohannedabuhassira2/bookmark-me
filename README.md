@@ -130,11 +130,10 @@ floating over a colored shadow sampled directly from the site's favicon.
 ## 🔗 link-preview
 
 Previews come from [link-preview](https://github.com/mohannedabuhassira/link-preview), a standalone
-Kotlin library in its own repository. The app gets it from the local Maven repository, so clone it
-next to this project and publish it before building:
+Kotlin library in its own repository, published on Maven Central:
 
-```sh
-../link-preview/scripts/publish-local.sh
+```kotlin
+implementation("io.github.mohannedabuhassira:link-preview:0.1.0")
 ```
 
 ---
@@ -160,4 +159,3 @@ uploading it:
 * **Database migrations:** export Room schemas and add migrations before the first release.
 * **Shared build logic:** move the settings every module repeats (SDK levels, Java version) into
   Gradle convention plugins.
-* **Publish link-preview:** release the library publicly so the app no longer needs a local build.
