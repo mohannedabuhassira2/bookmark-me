@@ -50,6 +50,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":navigation"))
     implementation(project(":features:bookmark"))

@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))
+    implementation(project(":core:storage"))
     implementation(project(":navigation"))
 
     implementation(platform(libs.androidx.compose.bom))
@@ -51,5 +52,4 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     testImplementation(project(":core:ui-testing"))
-    testImplementation(project(":core:storage"))
 }

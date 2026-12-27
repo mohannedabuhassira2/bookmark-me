@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreview
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreviewer
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
 import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
 import com.mohannedabuhassira.bookmarkme.core.model.Site
@@ -13,6 +14,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.impl.annotations.RelaxedMockK
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,6 +49,9 @@ class AddViewModelTest {
     @MockK
     private lateinit var bookmarkSaver: BookmarkSaver
 
+    @RelaxedMockK
+    private lateinit var bookmarkHighlight: BookmarkHighlight
+
     private val dispatcher = StandardTestDispatcher()
 
     private lateinit var sut: AddViewModel
@@ -55,7 +61,7 @@ class AddViewModelTest {
         Dispatchers.setMain(dispatcher)
         MockKAnnotations.init(this)
         every { savedStateHandle.get<String>("url") } returns null
-        sut = AddViewModel(savedStateHandle, previewer, bookmarkSaver)
+        sut = AddViewModel(savedStateHandle, previewer, bookmarkSaver, bookmarkHighlight)
     }
 
     @After
@@ -124,7 +130,7 @@ class AddViewModelTest {
         // given
         every { savedStateHandle.get<String>("url") } returns LINK.toString()
         coEvery { previewer.preview(LINK) } returns ROBOTS
-        sut = AddViewModel(savedStateHandle, previewer, bookmarkSaver)
+        sut = AddViewModel(savedStateHandle, previewer, bookmarkSaver, bookmarkHighlight)
 
         // when
         collectState()
@@ -156,6 +162,37 @@ class AddViewModelTest {
         saving.complete(SaveResult.Saved(BookmarkEntity(id = 1, url = LINK.toString(), title = "Robots", domain = VERGE.domain), "The Verge"))
         sut.closed.first()
         coVerify(exactly = 1) { bookmarkSaver.save(LINK.toString()) }
+    }
+
+    @Test
+    fun `a saved bookmark is highlighted once it closes`() = runTest(dispatcher) {
+        // given
+        coEvery { previewer.preview(LINK) } returns ROBOTS
+        coEvery { bookmarkSaver.save(LINK.toString()) } returns
+            SaveResult.Saved(BookmarkEntity(id = 7, url = LINK.toString(), title = "Robots", domain = VERGE.domain), "The Verge")
+        type("$LINK")
+
+        // when
+        sut.save()
+        sut.closed.first()
+
+        // then
+        verify { bookmarkHighlight.request(7) }
+    }
+
+    @Test
+    fun `nothing is highlighted when nothing was saved`() = runTest(dispatcher) {
+        // given
+        coEvery { previewer.preview(LINK) } returns ROBOTS
+        coEvery { bookmarkSaver.save(LINK.toString()) } returns SaveResult.NoLink
+        type("$LINK")
+
+        // when
+        sut.save()
+        sut.closed.first()
+
+        // then
+        verify(exactly = 0) { bookmarkHighlight.request(any()) }
     }
 
     @Test

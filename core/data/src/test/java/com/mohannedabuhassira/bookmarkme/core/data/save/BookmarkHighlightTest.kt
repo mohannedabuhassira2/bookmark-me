@@ -1,7 +1,5 @@
-package com.mohannedabuhassira.bookmarkme.features.bookmark.share
+package com.mohannedabuhassira.bookmarkme.core.data.save
 
-import android.content.Intent
-import com.mohannedabuhassira.bookmarkme.features.bookmark.share.BookmarkHighlight.Companion.highlighting
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
@@ -10,10 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
 class BookmarkHighlightTest {
 
     private lateinit var sut: BookmarkHighlight
@@ -24,9 +19,9 @@ class BookmarkHighlightTest {
     }
 
     @Test
-    fun `an intent naming a bookmark asks to highlight it`() = runTest {
+    fun `a requested bookmark is handed over`() = runTest {
         // when
-        sut.handle(Intent().highlighting(7))
+        sut.request(7)
 
         // then
         assertEquals(7L, sut.requests.first())
@@ -35,7 +30,7 @@ class BookmarkHighlightTest {
     @Test
     fun `a highlight is taken only once`() = runTest {
         // given
-        sut.handle(Intent().highlighting(7))
+        sut.request(7)
         sut.requests.first()
 
         // when
@@ -46,11 +41,11 @@ class BookmarkHighlightTest {
     }
 
     @Test
-    fun `an intent naming no bookmark asks for nothing`() = runTest {
+    fun `nothing requested hands over nothing`() = runTest {
         // when
-        sut.handle(Intent())
+        val requested = withTimeoutOrNull(100) { sut.requests.firstOrNull() }
 
         // then
-        assertNull(withTimeoutOrNull(100) { sut.requests.firstOrNull() })
+        assertNull(requested)
     }
 }

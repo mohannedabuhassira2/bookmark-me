@@ -2,7 +2,7 @@ package com.mohannedabuhassira.bookmarkme.features.bookmark
 
 import androidx.compose.runtime.snapshots.Snapshot
 import com.mohannedabuhassira.bookmarkme.core.storage.repository.BookmarkRepository
-import com.mohannedabuhassira.bookmarkme.features.bookmark.share.BookmarkHighlight
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify

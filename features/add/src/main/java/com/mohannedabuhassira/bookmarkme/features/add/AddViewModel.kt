@@ -9,7 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohannedabuhassira.bookmarkme.core.data.Links
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreviewer
+import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
+import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
 import com.mohannedabuhassira.bookmarkme.core.model.Site
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,7 +36,8 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class AddViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val previewer: BookmarkPreviewer,
-    private val bookmarkSaver: BookmarkSaver
+    private val bookmarkSaver: BookmarkSaver,
+    private val bookmarkHighlight: BookmarkHighlight
 ) : ViewModel() {
     var text by mutableStateOf(savedStateHandle.get<String>("url").orEmpty())
         private set
@@ -77,7 +80,10 @@ internal class AddViewModel @Inject constructor(
 
         isSaving.value = true
         viewModelScope.launch {
-            bookmarkSaver.save(link.toString())
+            val result = bookmarkSaver.save(link.toString())
+            if (result is SaveResult.Saved) {
+                bookmarkHighlight.request(result.bookmark.id)
+            }
             closedChannel.send(Unit)
         }
     }

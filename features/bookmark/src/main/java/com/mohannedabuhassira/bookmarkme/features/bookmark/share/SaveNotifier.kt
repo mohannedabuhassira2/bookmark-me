@@ -13,7 +13,6 @@ import androidx.core.content.ContextCompat
 import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
 import com.mohannedabuhassira.bookmarkme.core.designsystem.AppIcons
 import com.mohannedabuhassira.bookmarkme.features.bookmark.R
-import com.mohannedabuhassira.bookmarkme.features.bookmark.share.BookmarkHighlight.Companion.highlighting
 import dagger.hilt.android.qualifiers.ApplicationContext
 import timber.log.Timber
 import javax.inject.Inject
