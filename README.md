@@ -4,7 +4,7 @@ An Android app for saving links from anywhere and finding them again. Share a li
 or paste one in, and it's saved as a card with the page's title, description and image, grouped by
 the site it came from.
 
-Previews come from [link-preview](https://github.com/mohannedabuhassira2/link-preview), my
+Previews come from [link-preview](https://github.com/mohannedabuhassira/link-preview), my
 standalone Kotlin library for reading a link's metadata from just the page's `<head>`.
 
 ---
@@ -39,7 +39,7 @@ standalone Kotlin library for reading a link's metadata from just the page's `<h
 * **Asynchronous Programming:** Kotlin Coroutines, Flow.
 * **Database & Persistence:** Room.
 * **Networking:** OkHttp, with one shared client.
-* **Link Metadata:** [link-preview](https://github.com/mohannedabuhassira2/link-preview), my own head-only metadata library.
+* **Link Metadata:** [link-preview](https://github.com/mohannedabuhassira/link-preview), my own head-only metadata library.
 * **Background Processing:** WorkManager, retrying previews once the device is online.
 * **Logging & Crash Reporting:** Timber in debug builds; Firebase Crashlytics in release, with
   warnings and errors as breadcrumbs.
@@ -105,7 +105,7 @@ I extracted into its own repository.
 
 A direct port proved too bloated and hard to follow, so I kept the core ideas from both libraries,
 rewrote everything from scratch in idiomatic Kotlin and [OkHttp](https://github.com/square/okhttp),
-and renamed it [link-preview](https://github.com/mohannedabuhassira2/link-preview). Today, it:
+and renamed it [link-preview](https://github.com/mohannedabuhassira/link-preview). Today, it:
 
 * **Streams minimally:** Reads only the `<head>` whenever possible.
 * **Rotates user agents:** Queries pages as preview bots ([Slackbot](https://api.slack.com/robots),
@@ -114,7 +114,7 @@ and renamed it [link-preview](https://github.com/mohannedabuhassira2/link-previe
 * **Filters noise:** Rejects tracking pixels and video files masquerading as images.
 
 To verify the rewrite actually paid off, I
-[benchmarked](https://github.com/mohannedabuhassira2/link-preview/tree/main/benchmark) link-preview
+[benchmarked](https://github.com/mohannedabuhassira/link-preview/tree/main/benchmark) link-preview
 against unfurl and metascraper across 500 real-world links—articles, homepages, blogs, GitHub repos,
 and the social platforms I save most. link-preview gives a similar download size to unfurl and
 roughly four times less than metascraper, while providing metadata similar to metascraper's and
@@ -129,7 +129,7 @@ floating over a colored shadow sampled directly from the site's favicon.
 
 ## 🔗 link-preview
 
-Previews come from [link-preview](https://github.com/mohannedabuhassira2/link-preview), a standalone
+Previews come from [link-preview](https://github.com/mohannedabuhassira/link-preview), a standalone
 Kotlin library in its own repository. The app gets it from the local Maven repository, so clone it
 next to this project and publish it before building:
 
