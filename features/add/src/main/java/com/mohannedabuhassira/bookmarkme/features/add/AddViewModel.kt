@@ -7,9 +7,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.Links
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreviewer
-import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
 import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
 import com.mohannedabuhassira.bookmarkme.core.model.Site

@@ -1,4 +1,4 @@
-package com.mohannedabuhassira.bookmarkme.core.data.save
+package com.mohannedabuhassira.bookmarkme.core.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull

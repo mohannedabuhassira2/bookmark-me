@@ -2,9 +2,9 @@ package com.mohannedabuhassira.bookmarkme.features.add
 
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
+import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreview
 import com.mohannedabuhassira.bookmarkme.core.data.preview.BookmarkPreviewer
-import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkSaver
 import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
 import com.mohannedabuhassira.bookmarkme.core.model.Site

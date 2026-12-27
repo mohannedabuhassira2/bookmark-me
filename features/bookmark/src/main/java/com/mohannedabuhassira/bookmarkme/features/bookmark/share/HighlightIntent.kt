@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmark.share
 
 import android.content.Intent
-import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
+import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 
 private const val EXTRA_BOOKMARK_ID = "com.mohannedabuhassira.bookmarkme.HIGHLIGHT_BOOKMARK_ID"
 private const val NO_BOOKMARK = -1L

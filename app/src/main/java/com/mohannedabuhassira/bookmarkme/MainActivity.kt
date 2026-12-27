@@ -11,7 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.rememberNavController
-import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
+import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.designsystem.theme.BookmarkMeTheme
 import com.mohannedabuhassira.bookmarkme.features.bookmark.share.handle
 import com.mohannedabuhassira.bookmarkme.navigation.BookmarkMeNavGraph

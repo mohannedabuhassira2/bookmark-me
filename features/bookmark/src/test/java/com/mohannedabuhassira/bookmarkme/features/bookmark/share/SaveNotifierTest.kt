@@ -9,7 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
-import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
+import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 import com.mohannedabuhassira.bookmarkme.core.data.save.SaveResult
 import com.mohannedabuhassira.bookmarkme.core.storage.entity.BookmarkEntity
 import kotlinx.coroutines.flow.first

@@ -1,7 +1,7 @@
 package com.mohannedabuhassira.bookmarkme.features.bookmark.share
 
 import android.content.Intent
-import com.mohannedabuhassira.bookmarkme.core.data.save.BookmarkHighlight
+import com.mohannedabuhassira.bookmarkme.core.data.BookmarkHighlight
 import io.mockk.MockKAnnotations
 import io.mockk.impl.annotations.RelaxedMockK
 import io.mockk.verify
